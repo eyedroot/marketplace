@@ -42,17 +42,6 @@
         "name": "비즈",
         "email": "eyedroot@gmail.com"
       }
-    },
-    {
-      "name": "korean-style",
-      "source": "./plugins/korean-style",
-      "description": "공적인 문서의 어휘와 지나친 압축을 걷어내고, 동료에게 말하듯 읽히는 한국어를 쓰게 만드는 output style plugin. 금지어 목록 대신 판단 기준을 두고, 문장 구조는 check_korean.py로 센다.",
-      "category": "writing",
-      "keywords": ["korean", "writing", "output-style", "style", "translation", "wording", "linter", "documentation"],
-      "author": {
-        "name": "비즈",
-        "email": "eyedroot@gmail.com"
-      }
     }
   ]
 }
