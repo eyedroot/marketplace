@@ -1,7 +1,7 @@
 {
   "name": "bullet-style",
   "description": "명시적으로 호출해 별도로 보관할 한국어 노트를 bullet과 indent로 구조화하는 스타일 plugin.",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": {
     "name": "비즈",
     "email": "eyedroot@gmail.com",
