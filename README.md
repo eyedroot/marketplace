@@ -14,6 +14,14 @@
       - 두괄식
       - 간단명료한 명사형 종결 어미
       - codex에서는 스킬을 명시적으로 호출할 때만 적용
+- `wiki-brief`
+  - 작업 결과·조사 내용·API 변경을 다른 사람이 읽을 Wiki 공유 문서로 정리하는 plugin
+  - 포함 skill
+    - `wiki-brief`
+      - 독자와 독자가 할 일을 먼저 정하고, 독자가 바로 이해할 수 없는 정보는 뺌
+      - 표와 bullet 중심의 짧은 구성
+      - 뺀 항목 목록을 대화에 따로 보고
+      - codex에서는 스킬을 명시적으로 호출할 때만 적용
 - `with-codex`
   - Workflow plugin that wraps Claude's primary pass and Codex's cross-verification under one slash command
   - Included command

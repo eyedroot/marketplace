@@ -42,6 +42,17 @@
         "name": "비즈",
         "email": "eyedroot@gmail.com"
       }
+    },
+    {
+      "name": "wiki-brief",
+      "source": "./plugins/wiki-brief",
+      "description": "명시적으로 호출해 작업 결과·조사 내용·API 변경을 다른 사람이 읽을 Wiki 공유 문서로 정리하는 plugin. 독자가 읽는 자리에서 이해할 수 없는 정보(커밋 해시, 파일 경로, 설정 키, 조사 과정)를 걸러 내고 표와 bullet로 짧게 구성.",
+      "category": "writing",
+      "keywords": ["writing", "wiki", "confluence", "korean", "documentation", "sharing", "brief"],
+      "author": {
+        "name": "비즈",
+        "email": "eyedroot@gmail.com"
+      }
     }
   ]
 }
