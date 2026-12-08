@@ -20,7 +20,7 @@
     - `wiki-brief`
       - 독자와 독자가 할 일을 먼저 정하고, 독자가 바로 이해할 수 없는 정보는 뺌
       - 표와 bullet 중심의 짧은 구성
-      - 뺀 항목 목록을 대화에 따로 보고
+      - 참고 절과 뺀 항목 목록은 요청할 때만 작성
       - codex에서는 스킬을 명시적으로 호출할 때만 적용
 - `with-codex`
   - Workflow plugin that wraps Claude's primary pass and Codex's cross-verification under one slash command
