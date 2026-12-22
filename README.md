@@ -22,6 +22,13 @@
       - 표와 bullet 중심의 짧은 구성
       - 참고 절과 뺀 항목 목록은 요청할 때만 작성
       - codex에서는 스킬을 명시적으로 호출할 때만 적용
+- `note-writing`
+  - 마크다운 노트 앱(Quiet, Obsidian)의 노트를 마크다운으로 작성하고 도해는 SVG 원본을 PNG로 변환해 넣는 plugin
+  - 포함 skill
+    - `note-writing`
+      - 끝난 작업의 기록 노트에 담을 내용과 절 순서
+      - 자립형 SVG 골격 생성, PNG 변환, 노트 검증 스크립트
+      - Quiet과 Obsidian의 렌더링 차이 정리
 - `with-codex`
   - Workflow plugin that wraps Claude's primary pass and Codex's cross-verification under one slash command
   - Included command

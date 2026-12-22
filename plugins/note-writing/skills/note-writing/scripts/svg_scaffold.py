@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """자립형 SVG 골격을 만든다.
 
-옵시디언 노트에 임베드할 SVG는 스타일을 스스로 갖고 있어야 한다. 이 스크립트는
+노트에 넣을 도해의 원본 SVG는 스타일을 스스로 갖고 있어야 한다. 이 스크립트는
 테마 변수(라이트/다크), 배경, 화살촉 마커, 텍스트 클래스를 미리 채운 골격을
 만들어 준다. 도해 내용만 <!-- 내용 시작 --> 아래에 그리면 된다.
 
@@ -172,7 +172,8 @@ def main():
     out.write_text(svg, encoding="utf-8")
 
     print(f"생성: {out}  ({w}x{h}, {args.kind})")
-    print(f"노트에 넣을 구문:  ![[{out.name}]]")
+    print(f"PNG 변환:  python svg_to_png.py {out}")
+    print(f"노트에 넣을 구문:  ![]({out.parent.name}/{out.with_suffix('.png').name})")
     print("\naria-label을 실제 설명으로 바꾸고, '내용 시작' 아래를 채우세요.\n")
     print("쓸 수 있는 토큰")
     print("  참여자 색   var(--r1) var(--r2) var(--r3) var(--r4)   배경은 -bg 접미사")

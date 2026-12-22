@@ -6,7 +6,7 @@ SVG 안의 fill="var(--accent)" 같은 속성을 고치지 않아도 그대로 �
 다크 모드는 prefers-color-scheme 블록을 함께 옮겨 유지한다.
 
 사용법:
-    python extract_svg.py 원본.html --out-dir "<vault>/폴더/attachments"
+    python extract_svg.py 원본.html --out-dir "<라이브러리>/폴더/Attachments"
     python extract_svg.py 원본.html --out-dir ./attachments --prefix fig --names flow,pkce
 """
 
@@ -112,7 +112,7 @@ def guess_name(html, svg, index, auto=False):
 def main():
     ap = argparse.ArgumentParser(description="HTML의 인라인 SVG를 자립형 파일로 추출")
     ap.add_argument("html", help="원본 HTML 경로")
-    ap.add_argument("--out-dir", required=True, help="저장할 디렉터리 (보통 vault의 attachments)")
+    ap.add_argument("--out-dir", required=True, help="저장할 디렉터리 (보통 노트 폴더의 attachments)")
     ap.add_argument("--prefix", default="", help="파일명 접두사 (예: oauth)")
     ap.add_argument("--names", default="", help="쉼표로 구분한 파일명 목록 (순서대로 적용)")
     ap.add_argument("--no-background", action="store_true", help="배경 rect를 넣지 않음")

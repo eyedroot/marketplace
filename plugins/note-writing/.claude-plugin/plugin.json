@@ -1,0 +1,13 @@
+{
+  "name": "note-writing",
+  "description": "마크다운 노트 앱(Quiet, Obsidian)의 노트를 마크다운으로 작성하고 도해는 자립형 SVG 원본을 PNG로 변환해 넣는 plugin. Quiet이 SVG 임베드를 그리지 않고 Obsidian이 style 태그를 제거하는 문제를 피함.",
+  "version": "0.3.0",
+  "author": {
+    "name": "비즈",
+    "email": "eyedroot@gmail.com",
+    "url": "https://github.com/eyedroot"
+  },
+  "license": "MIT",
+  "keywords": ["notes", "quiet", "obsidian", "markdown", "svg", "png", "diagram", "documentation", "korean"],
+  "homepage": "https://github.com/eyedroot/marketplace"
+}

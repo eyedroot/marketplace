@@ -1,19 +1,21 @@
 #!/usr/bin/env python3
-"""Obsidian 노트와 임베드된 SVG를 검증한다.
+"""마크다운 노트와 임베드된 그림을 검증한다.
 
-옵시디언은 노트 안의 <style> 태그를 제거하므로, 인라인 SVG가 CSS 변수를
-참조하면 값이 무효가 되어 검은 박스로 보인다. 이 스크립트는 그런 실수와
-자주 걸리는 문법 함정을 노트 저장 후 한 번에 잡아낸다.
+노트 앱은 본문의 <style>을 적용하지 않고, Quiet은 SVG 임베드를 그림으로
+그리지 않는다. 이 스크립트는 그런 실수와 자주 걸리는 문법 함정을 노트 저장 후
+한 번에 잡아낸다. 노트가 든 폴더의 상위에서 .quiet, .obsidian 폴더를 찾아
+어느 앱에서 여는 라이브러리인지 판단한다.
 
 사용법:
-    python check_note.py "<vault>/폴더/노트.md"
-    python check_note.py "<vault>/폴더/노트.md" --quiet   # 문제만 출력
+    python check_note.py "<라이브러리>/폴더/노트.md"
+    python check_note.py "<라이브러리>/폴더/노트.md" --quiet   # 문제만 출력
 """
 
 import argparse
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 RESET, RED, YELLOW, GREEN, DIM = "\033[0m", "\033[31m", "\033[33m", "\033[32m", "\033[2m"
 
@@ -53,51 +55,71 @@ class Report:
         return 0
 
 
-def check_inline_svg(text, rep):
-    """노트 본문에 인라인 SVG가 있으면 경고한다 (style 태그가 제거되어 깨짐)."""
-    if re.search(r"<svg\b", text):
-        rep.error(
-            "본문에 인라인 <svg>가 있습니다. 옵시디언은 노트의 <style>을 제거하므로 "
-            "CSS 변수를 쓰는 SVG는 검게 보입니다. 별도 .svg 파일로 분리해 ![[...]]로 임베드하세요."
-        )
-    if re.search(r"<style\b", text):
-        rep.error(
-            "본문에 <style> 블록이 있습니다. 읽기 모드에서 제거되어 무효입니다. "
-            "마크다운 네이티브로 옮기거나 .obsidian/snippets/ 로 이동하세요."
-        )
-
-
-def check_embeds(text, note_path, rep):
-    """![[...]] 임베드 대상이 실제로 존재하는지 확인한다."""
-    embeds = re.findall(r"!\[\[([^\]|]+?)(?:\|[^\]]*)?\]\]", text)
-    if not embeds:
-        return []
-    note_dir = note_path.parent
-    # vault 루트를 찾아 전역 탐색도 시도 (옵시디언은 vault 어디에 있든 파일명으로 해석)
-    vault_root = note_dir
+def find_library(note_dir):
+    """상위 폴더에서 라이브러리 루트와 그 폴더를 여는 앱을 찾는다."""
     for parent in [note_dir, *note_dir.parents]:
-        if (parent / ".obsidian").is_dir():
-            vault_root = parent
-            break
+        apps = {name for name, marker in (("quiet", ".quiet"), ("obsidian", ".obsidian")) if (parent / marker).is_dir()}
+        if apps:
+            return parent, apps
+    return note_dir, set()
 
-    found = []
-    for target in embeds:
-        target = target.strip()
+
+def check_inline_html(text, rep):
+    """본문의 인라인 SVG와 style 블록을 찾는다. Quiet은 HTML을 코드로, Obsidian은 style을 지운다."""
+    body = re.sub(r"```.*?```", "", text, flags=re.S)
+    if re.search(r"<svg\b", body):
+        rep.error(
+            "본문에 인라인 <svg>가 있습니다. Quiet은 HTML을 코드로 표시하고 Obsidian은 <style>을 "
+            "제거해 그림이 검게 보입니다. 별도 .svg 파일로 분리하고 PNG로 변환해 넣으세요."
+        )
+    if re.search(r"<style\b", body):
+        rep.error("본문에 <style> 블록이 있습니다. 노트 앱에서 적용되지 않습니다. 마크다운으로 옮기세요.")
+
+
+EMBED_WIKI = re.compile(r"!\[\[([^\]|]+?)(?:\|[^\]]*)?\]\]")
+EMBED_MD = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
+
+
+def check_embeds(text, note_path, library_root, apps, rep):
+    """임베드 대상이 실제로 있는지 확인하고, 함께 검사할 SVG 원본 목록을 돌려준다."""
+    body = re.sub(r"```.*?```", "", text, flags=re.S)
+    targets = [t.strip() for t in EMBED_WIKI.findall(body)]
+    targets += [unquote(t) for t in EMBED_MD.findall(body) if not re.match(r"[a-z]+://", t)]
+    if not targets:
+        return []
+
+    note_dir = note_path.parent
+    svg_sources = []
+    for target in targets:
         candidates = [
             note_dir / target,
             note_dir / "attachments" / target,
             note_dir / "Attachments" / target,
+            library_root / target,
         ]
         hit = next((c for c in candidates if c.is_file()), None)
-        if hit is None and vault_root != note_dir:
-            matches = list(vault_root.rglob(Path(target).name))
+        if hit is None and library_root != note_dir:
+            matches = list(library_root.rglob(Path(target).name))
             hit = matches[0] if matches else None
-        if hit:
-            rep.ok(f"임베드 대상 존재: {target}")
-            found.append(hit)
-        else:
+        if hit is None:
             rep.error(f"임베드 대상을 찾을 수 없음: {target}")
-    return found
+            continue
+        rep.ok(f"임베드 대상 존재: {target}")
+
+        if hit.suffix.lower() == ".svg":
+            svg_sources.append(hit)
+            if "quiet" in apps:
+                rep.error(
+                    f"{hit.name}: Quiet은 SVG 임베드를 그림으로 그리지 않습니다. "
+                    "svg_to_png.py로 PNG를 만들어 PNG를 넣으세요."
+                )
+        elif hit.suffix.lower() == ".png":
+            source = hit.with_suffix(".svg")
+            if source.is_file():
+                svg_sources.append(source)
+                if source.stat().st_mtime > hit.stat().st_mtime + 1:
+                    rep.warn(f"{hit.name}: 원본 {source.name}보다 오래됐습니다. svg_to_png.py로 다시 변환하세요.")
+    return svg_sources
 
 
 def check_svg_file(path, rep):
@@ -171,7 +193,7 @@ def check_emphasis(text, rep):
 
 def check_frontmatter(text, rep):
     if not text.startswith("---\n"):
-        rep.warn("frontmatter가 없습니다. title/tags를 넣으면 검색과 분류가 쉬워집니다.")
+        rep.warn("frontmatter(속성)가 없습니다. title/tags를 넣으면 검색과 분류가 쉬워집니다.")
         return
     end = text.find("\n---", 4)
     if end == -1:
@@ -185,7 +207,7 @@ def check_frontmatter(text, rep):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Obsidian 노트와 임베드 SVG 검증")
+    ap = argparse.ArgumentParser(description="마크다운 노트와 임베드 그림 검증")
     ap.add_argument("note", help="검증할 .md 파일 경로")
     ap.add_argument("--quiet", action="store_true", help="문제만 출력")
     args = ap.parse_args()
@@ -200,11 +222,15 @@ def main():
 
     print(f"\n{DIM}검증 대상{RESET} {note_path.name}  ({len(text):,} bytes)\n")
 
+    library_root, apps = find_library(note_path.parent)
+    rep.ok(f"라이브러리 앱: {', '.join(sorted(apps)) if apps else '표식 폴더 없음'}")
+
     check_frontmatter(text, rep)
-    check_inline_svg(text, rep)
-    check_emphasis(text, rep)
-    svg_files = [p for p in check_embeds(text, note_path, rep) if p.suffix.lower() == ".svg"]
-    for svg in svg_files:
+    check_inline_html(text, rep)
+    # Quiet은 구두점 뒤에 닫히는 강조도 굵게 그린다. Obsidian에서 여는 폴더일 때만 본다.
+    if "obsidian" in apps or not apps:
+        check_emphasis(text, rep)
+    for svg in dict.fromkeys(check_embeds(text, note_path, library_root, apps, rep)):
         check_svg_file(svg, rep)
 
     return rep.render()
