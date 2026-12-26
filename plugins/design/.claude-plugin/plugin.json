@@ -1,0 +1,16 @@
+{
+  "name": "design",
+  "description": "제품별 DESIGN.md와 디자인 토큰을 만들고 UI 구현과 렌더링 검증에 적용합니다.",
+  "keywords": [
+    "design",
+    "ui",
+    "tokens",
+    "visual-regression"
+  ],
+  "author": {
+    "name": "비즈"
+  },
+  "version": "0.1.0",
+  "license": "MIT",
+  "homepage": "https://github.com/eyedroot/marketplace"
+}

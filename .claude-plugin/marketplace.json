@@ -11,6 +11,21 @@
   },
   "plugins": [
     {
+      "name": "design",
+      "source": "./plugins/design",
+      "description": "제품별 DESIGN.md와 디자인 토큰을 만들고 UI 구현과 렌더링 검증에 적용합니다.",
+      "category": "design",
+      "keywords": [
+        "design",
+        "ui",
+        "tokens",
+        "visual-regression"
+      ],
+      "author": {
+        "name": "비즈"
+      }
+    },
+    {
       "name": "bullet-style",
       "source": "./plugins/bullet-style",
       "description": "명시적으로 호출해 별도로 보관할 한국어 노트를 bullet과 indent로 구조화하는 스타일 plugin. 두괄식과 간단명료한 명사형 종결을 사용.",

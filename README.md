@@ -6,6 +6,7 @@
 
 ## 포함된 plugin
 
+- [design](plugins/design/README.md) · 제품별 디자인 기준 설정(`design-init`), UI 구현(`design-system`), 화면 검증(`design-review`)
 - `bullet-style`
   - 별도로 보관할 한국어 노트를 bullet과 indent로 구조화하는 스타일 plugin
   - 포함 skill
