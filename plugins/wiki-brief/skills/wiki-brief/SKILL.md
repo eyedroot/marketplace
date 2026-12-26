@@ -1,137 +1,58 @@
 ---
 name: wiki-brief
-description: 사용자가 이 스킬을 직접 호출해, 작업 결과·조사 내용·API 변경을 다른 사람이 읽을 Confluence/Wiki 공유 문서로 정리할 때 사용. 독자가 읽는 자리에서 바로 이해할 수 없는 정보(커밋 해시, 파일 경로, 설정 키, 로그, 조사 과정)를 걸러 내고 표와 bullet로 짧게 구성함. 개인 보관용 노트, 일반 대화, 코드 설명, 작업 진행 보고에는 사용하지 않음.
+description: Use only when explicitly invoked to turn work results, research, or API changes into a short Korean wiki or Confluence document for others. Select facts by the reader's task and present them in tables and bullets. Exclude personal notes, ordinary chat, code explanations, and progress reports.
 ---
 
-# 독자 기준 공유 문서
+# Reader-focused wiki briefs
 
-다른 사람이 읽을 Wiki 문서를 쓰는 스킬임. 문서에 무엇을 넣을지보다 무엇을 뺄지를 먼저 정함. 독자가 한 줄씩 읽어 내려가면서 다른 곳을 열어 보지 않고 이해할 수 있는 내용만 남김.
+Write the requested document in Korean unless the user specifies another language. Keep surrounding conversation and questions in the usual style. The reader should understand each line without opening a repository, log, or server configuration.
 
-## 적용 범위
+## Workflow
 
-- 요청된 문서 본문에만 적용
-- 작업 전후의 설명과 확인 질문은 일반 대화 형식을 유지
-- 문서 유형별 골격과 선별 전후 예시는 `references/examples.md`에 있음. 문서 유형이 정해지면 해당 절을 읽음
+1. Identify one audience and the action they should take in one sentence. For example, frontend engineers need to use a new response field on the publishing screen. Ask only if the conversation and source material leave this unclear.
+2. Collect facts from the conversation, code, tickets, and research. Preserve scope, units, and certainty. Mark unverified values as needing confirmation.
+3. For each fact, decide whether the reader will act on it and whether its meaning is clear on the page. Drop irrelevant details. Explain unfamiliar details the reader needs.
+4. Choose the matching outline in [Examples](references/examples.md). Keep the facts the reader must see, then link to the full specification where it is needed.
 
-## 절차
+Only when asked, explain what was omitted in a numbered list grouped by category in the conversation. Keep that list out of the document.
 
-1. 독자와 용도 확정
-   - 독자 1부류와, 독자가 이 문서를 읽고 할 일을 1문장으로 적음
-   - 예: "프론트엔드 개발자가 게시 화면에 새 응답 필드를 반영함"
-   - 대화와 재료에서 알 수 없으면 사용자에게 물음
-2. 재료에서 사실 수집
-   - 대화, 코드, 티켓, 조사 결과에서 사실을 모음
-   - 재료에 없는 사실은 만들지 않음
-3. 선별
-   - 모은 사실마다 아래 선별 기준을 적용
-4. 배치
-   - 남은 사실을 아래 형식에 맞춰 문서로 씀
+## Selection by audience
 
-뺀 항목은 문서에도 대화에도 따로 적지 않음. 사용자가 무엇을 뺐는지 물을 때만 종류별로 묶어 대화에 번호 목록으로 답함.
+| Source material | Treatment |
+| --- | --- |
+| Commit hashes, PRs, branches, file paths, classes, methods, and another team's implementation | Usually omit |
+| Configuration keys and environment variables | Describe the condition and current state, such as coupon support being required and currently off in production |
+| Raw queries, logs, and execution plans | State the result in one line, such as about 3 million active orders in scope |
+| Investigation history, discarded approaches, attributions, and check times | Usually omit |
+| Long lists of similar items | Give a count and a representative example |
+| Names the reader enters or sees | Keep exact API paths, fields, status codes, error codes, buttons, and menus |
+| Findings and decisions | Keep quantities, units, scope, provisional status, and a short reason for a non-obvious choice |
 
-## 선별 기준
+Judge each identifier in context. A database administrator may need `table.column` and an index name. A frontend engineer may only need the corresponding response field.
 
-사실마다 차례로 물음.
+## Layout
 
-- 독자가 이 값으로 할 일이 있는가
-  - 없으면 뺌
-- 독자가 다른 곳을 열지 않고 이 줄만으로 뜻을 아는가
-  - 저장소, 로그, 서버 설정을 열어야 알 수 있으면 풀어 쓰거나 뺌
-- 전체 명세가 다른 문서에 있는가
-  - 있으면 링크 1줄로 대체하고, 독자가 놓치면 안 되는 항목만 본문에 남김
+- Open with two or three lines about the topic and where to find details. Link to a specification in context.
+- Give sections short noun-phrase headings. Number them when the order matters. Aim for three to six lines per section. Split or trim longer sections.
+- Compare values along a common axis in a table. Examples include versions by environment, unit costs by plan, actions and endpoints, or previous and current behavior. Beneath the table, explain only what the comparison implies.
+- Limit bullets to three levels. Put one fact on each line. Two short sentences can describe one state, such as a required backend change that is still unimplemented.
+- End with outstanding work or recommendations only if relevant. Name open items with noun phrases and put confirmed owners in parentheses. Omit the closing recap. Include a separate references section only on request.
 
-### 기본으로 빼는 것
+## Technical details
 
-- 커밋 해시, PR·브랜치 이름, 파일 경로, 클래스·메서드 이름
-- 설정 키와 환경 변수 이름
-  - 값의 이름 대신 상태로 적음: "결제 서버에서 쿠폰 적용이 켜져 있어야 함. 현재 꺼져 있음"
-- 쿼리 원문, 로그, 실행 계획 출력
-  - 결과만 1줄로 적음: "삭제되지 않은 주문 약 300만 행이 읽을 대상이 됨"
-- 조사 과정, 시도했다 버린 방법, 누가 말했는지, 확인한 일시
-- 같은 종류의 전수 나열
-  - 대표 1개와 개수로 적음: "`deleted_at` 인덱스 등 4개가 개발 DB에 없음"
-- 독자의 팀이 손대지 않는 쪽의 내부 구현
+- Explain what a field means, then what to do with it. For example, show the edit menu when `has_page` is `true`.
+- Put request and response samples in fenced blocks under the relevant bullet. Use fictitious accounts, tokens, and hosts. Align enumerated values with their meanings in a code block.
+- For an incident, spend three or four lines on the initial check, the difference observed, the result, and the action taken.
+- Use the team's own status terms, such as unimplemented, currently off, provisional, or needs confirmation.
+- Bold at most one or two indispensable details per section. Leave importance markers to the user.
 
-### 남기는 것
+## Korean register and style
 
-- 독자가 입력하거나 화면에서 보는 식별자
-  - API 경로, 요청·응답 필드, 상태·오류 코드, UI 버튼과 메뉴 이름
-  - 독자가 DBA이면 `테이블.컬럼`, 인덱스 이름
-- 수치와 단위
-- 조사 범위와 확정 여부
-  - "조사한 6개 테이블 범위에서", "임시값"
-- 당연하지 않은 선택의 이유 1절
+- For internal records, use compact nominal endings and omit periods at the ends of bullets.
+- For instructions or requests sent to another team, use formal polite Korean. A factual section can use compact endings while a recommendation uses polite prose. Keep the register consistent within a section. Ask if the intended register remains unclear.
+- Avoid emoji, decorative symbols, slogans, questions as headings, metaphors, proverbs, intensifiers, and evaluative praise.
+- Split asides into sentences or child bullets. Avoid repeated literal translations of “through,” “about,” or “can.” Leave out the drafting history and tools used to investigate.
 
-같은 식별자도 독자에 따라 판정이 달라짐. 테이블 이름은 DBA에게는 남기고 프론트엔드 개발자에게는 뺌.
+## Final check
 
-## 형식
-
-### 문서 뼈대
-
-- 개요 2~3줄
-  - 무엇에 관한 문서인지
-  - 상세가 어디에 있는지 (링크)
-- 본문 절
-  - 제목은 주제를 가리키는 명사구: "청구가 켜지는 조건", "환경 간 스키마 차이"
-  - 절의 순서에 의미가 있으면 번호를 붙임
-- 마지막 절은 남은 것, 의견 중 해당하는 것
-  - 해당하는 것이 없으면 본문 절에서 끝냄
-- 참고 절은 사용자가 요청할 때만 만듦
-  - 독자가 따라가야 하는 링크는 개요나 해당 줄에 붙임
-  - 앞 내용을 다시 요약하는 맺음말은 쓰지 않음
-
-### 표와 bullet
-
-- 같은 축으로 비교되는 값은 표
-  - 환경별 버전, 요금제별 단가, 동작별 API, 기존안과 현재안
-- 표 아래 bullet은 표가 뜻하는 것만 적음
-  - 표의 값을 다시 읽어 주지 않음
-- bullet 1줄에 사실 1개
-  - 짧은 두 문장은 한 줄에 둘 수 있음: "백엔드 응답 추가가 필요함. 미구현"
-- depth 3 이하, 절마다 3~6줄
-  - 넘치면 절을 나누거나 선별을 다시 함
-
-### 항목별 쓰기
-
-- 필드 설명은 뜻, 독자가 할 일 순서
-  - "`has_page`가 `true`면 편집 메뉴를 보여 줌"
-- 값 목록은 코드 블록에 값과 뜻을 나란히 정렬
-- 요청·응답 예시는 설명 bullet 바로 아래에 코드 블록으로 둠
-  - 실제 계정, 토큰, 내부 주소 대신 예시 값을 씀
-- 사건은 확인한 것, 달랐던 것, 결과, 조치 순서로 3~4줄
-- 상태는 팀에서 쓰는 말로 적음
-  - 미구현, 현재 꺼져 있음, 임시값, 확인 필요
-- 남은 것은 명사구로 적고 담당이 정해졌으면 괄호로 붙임
-  - "항목별 금액 응답 필드 (백엔드)"
-- bold는 독자가 놓치면 안 되는 사실에만, 절마다 1~2개 이하
-- 중요도 표시(별표 등)는 붙이지 않음
-  - 사용자가 직접 붙임
-
-## 어미
-
-- 내부 정리 문서: 개조식(~함, ~임, ~없음), bullet 끝 마침표 생략
-- 다른 팀에 보내는 안내·요청 문서: 합니다체
-- 사실은 개조식, 의견과 요청은 합니다체로 나눠 쓸 수 있음
-  - 한 절 안에서는 섞지 않음
-- 어느 쪽인지 분명하지 않으면 사용자에게 물음
-
-## 피할 것
-
-- 이모지와 이모지 대용 기호
-- 은유, 속담, 구호형 제목, 질문형 제목
-- 강조 부사와 평가 표현: "매우", "완벽하게", "핵심적인"
-- " — "로 잇는 부연
-  - 문장을 나누거나 하위 bullet로 내림
-- 번역투: "~를 통해", "~에 대해", "~할 수 있습니다"의 반복
-- 재료에 없는 사실, 추정한 수치
-  - 확인하지 못한 값은 "확인 필요"로 표시
-- 문서 안의 작성 경위: 누가 요청했는지, 어떤 도구로 조사했는지
-
-## 완료 전 점검
-
-- 독자가 할 일이 없는 줄이 남아 있는지
-- 저장소나 서버를 열어야 뜻을 아는 식별자가 남아 있는지
-- 표 아래 bullet이 표를 되풀이하는지
-- 4줄 넘게 이어지는 산문 문단이 있는지
-- 마지막 절이 요약으로 끝나는지
-- 요청받지 않은 참고 절이나 뺀 항목 목록이 들어갔는지
+Remove lines the reader cannot act on, unexplained identifiers, repeated table values, paragraphs longer than four lines, recaps, unsolicited reference sections, and lists of omissions.

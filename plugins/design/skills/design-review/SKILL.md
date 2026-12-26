@@ -1,12 +1,12 @@
 ---
 name: design-review
-description: 구현된 UI의 시각적 검토, 반응형 화면 검증, 스크린샷 비교, 자간·여백·정렬·콘텐츠 넘침 검사와 UI 변경 후 회귀 확인에 사용한다. Render and verify web or native screens for visual regressions. 일반 코드 리뷰는 제외한다.
+description: Render and review web or native screens for visual regressions, responsive layout, screenshot differences, tracking, spacing, alignment and overflow after UI changes or on request. Skip general code review.
 ---
 
-# 화면 검증
+# Visual verification
 
-1. 제품 DESIGN.md, 실제 토큰과 변경한 화면을 확인한다. 검토 전용이면 소스와 기준 이미지를 수정하지 않는다. 테스트 계정과 합성 데이터를 사용하고 개인 정보가 담긴 화면을 외부에 올리지 않는다.
-2. 같은 데이터, 언어, 글꼴, 테마, 배율로 렌더링한다. 웹은 모바일·태블릿·데스크톱과 변경한 분기점 양쪽을 확인한다. 기존 테스트를 우선하고 필요하면 [웹 검사 방법](web.md)을 따른다. 네이티브 앱은 사용 가능한 시뮬레이터나 테스트 앱에서 실제 창 크기, 안전 영역, 글자 확대, 키보드 노출 상태를 확인한다.
-3. 스크린샷을 직접 열어 제목과 본문 위계, 공통 정렬선, 그룹 간격, 한글 줄바꿈, 아이콘 위치, 겹침과 잘림을 본다. 관련된 경우 긴 문자열, 빈 목록, 오류, 포커스, 다크 모드도 확인한다. 가로 스크롤이 필요한 표와 문서 전체의 넘침을 구분한다.
-4. 수치가 다르면 요소와 기대값, 실제값, 화면 크기를 기록한다. 기준 이미지 차이는 실제 변경 영역을 확인한 뒤 판단한다. 수정 권한이 있으면 원인을 고치고 같은 조건으로 다시 검사한다. 같은 문제가 2회 지속되면 가정을 검증하고 남은 원인을 보고한다. 테스트를 통과시키려고 기준 이미지를 갱신하지 않는다.
-5. 확인한 화면, 크기, 검사 결과, 증거 경로, 미검증 항목을 짧게 알린다. 렌더링이 불가능하면 정적 검토 범위를 명시한다.
+1. Read the product DESIGN.md, actual tokens and affected screens. Leave source and baselines untouched in review-only mode. Honor static-only scope. Use test accounts and synthetic data. Keep private captures local.
+2. Match data, locale, fonts, theme and scale. On the web, check phone, tablet and desktop widths and both sides of affected breakpoints. Prefer existing tests and use the [web checks](web.md) as needed. For native apps, check window size, safe areas, scaled text and the keyboard in a simulator or test app.
+3. Open captures and inspect heading hierarchy, shared edges, group spacing, Korean wrapping, icon placement, overlap and clipping. Check long strings, empty lists, errors, focus and dark mode where relevant. Distinguish a scrollable table from page overflow.
+4. For deviations record the element, expected and actual values and viewport. Inspect changed regions before judging a baseline difference. When authorized, fix the cause and repeat under identical conditions. If the same issue persists twice, test the assumption and report the remaining cause. Never refresh a baseline just to pass.
+5. Report screens, sizes, results, evidence paths and outstanding checks. If rendering is unavailable, state the limits of static inspection.

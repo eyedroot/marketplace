@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""HTML 문서의 인라인 SVG를 자립형 .svg 파일로 추출한다.
+"""Extract inline SVGs from HTML as standalone files.
 
-원본 HTML의 <style>에 정의된 CSS 변수를 각 SVG 내부로 옮겨 넣으므로,
-SVG 안의 fill="var(--accent)" 같은 속성을 고치지 않아도 그대로 동작한다.
-다크 모드는 prefers-color-scheme 블록을 함께 옮겨 유지한다.
+Copy color variables from the page so fills such as var(--accent) still work
+after extraction. Dark colors remain in a prefers-color-scheme block.
 
-사용법:
-    python extract_svg.py 원본.html --out-dir "<라이브러리>/폴더/Attachments"
-    python extract_svg.py 원본.html --out-dir ./attachments --prefix fig --names flow,pkce
+Usage:
+    python3 extract_svg.py source.html --out-dir "/path/to/library/folder/Attachments"
+    python3 extract_svg.py source.html --out-dir ./attachments --prefix fig --names flow,pkce
 """
 
 import argparse
@@ -15,24 +14,22 @@ import re
 import sys
 from pathlib import Path
 
-# SVG 안에서 쓰일 만한 클래스 규칙은 원본 CSS에서 함께 옮긴다.
 SVG_CLASS_HINT = re.compile(r"(?:^|\s|,)(?:svg\s+)?(text|\.lbl[a-z-]*|\.num|\.head)\b")
 
 
 def parse_css_blocks(html):
-    """원본 <style>에서 변수 정의와 SVG 관련 규칙을 추출한다."""
+    """Return light and dark variables separately, plus reusable SVG text rules."""
     styles = re.findall(r"<style[^>]*>(.*?)</style>", html, re.S)
     css = "\n".join(styles)
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
 
     light_vars, dark_vars = {}, {}
 
-    # 라이트: :root 또는 [data-theme="light"] 선언
     for m in re.finditer(r"(?::root|\[data-theme=[\"']light[\"']\])[^{]*\{([^}]*)\}", css):
         for name, val in re.findall(r"(--[a-z0-9-]+)\s*:\s*([^;]+)", m.group(1)):
             light_vars.setdefault(name, val.strip())
 
-    # 다크: prefers-color-scheme 블록과 [data-theme="dark"]
+    # Some pages switch themes with a data attribute, others with a media query.
     dark_src = ""
     for m in re.finditer(r"@media\s*\([^)]*prefers-color-scheme\s*:\s*dark[^)]*\)\s*\{", css):
         start = m.end()
@@ -46,7 +43,6 @@ def parse_css_blocks(html):
     for name, val in re.findall(r"(--[a-z0-9-]+)\s*:\s*([^;]+)", dark_src):
         dark_vars.setdefault(name, val.strip())
 
-    # SVG 텍스트 클래스 규칙
     svg_rules = []
     for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
         sel_clean = sel.strip()
@@ -61,7 +57,7 @@ def parse_css_blocks(html):
 
 
 def strip_alpha(color):
-    """8자리 hex의 알파를 제거한다. 투명 배경 위에서 예측하기 어려워지는 것을 막는다."""
+    """Drop the alpha channel to keep dark colors predictable over transparent backgrounds."""
     m = re.fullmatch(r"#([0-9a-fA-F]{6})[0-9a-fA-F]{2}", color.strip())
     return f"#{m.group(1)}" if m else color
 
@@ -69,7 +65,7 @@ def strip_alpha(color):
 def build_style(light, dark, rules, used_vars):
     keep_l = {k: v for k, v in light.items() if k in used_vars}
     keep_d = {k: strip_alpha(v) for k, v in dark.items() if k in used_vars}
-    # 라이트에만 있고 다크에 없는 변수는 그대로 상속된다 (문제 없음)
+    # Unspecified dark colors inherit the light declaration.
     lines = ["<style>"]
     if keep_l:
         decls = ";".join(f"{k}:{v}" for k, v in sorted(keep_l.items()))
@@ -90,11 +86,7 @@ def slugify(text, fallback):
 
 
 def guess_name(html, svg, index, auto=False):
-    """파일명을 정한다. 기본은 fig1, fig2… 로 짧고 예측 가능하게 둔다.
-
-    --auto-name을 주면 aria-label이나 figcaption에서 추론하는데, 한국어 설명이
-    그대로 파일명이 되어 길어지기 쉬우므로 기본값으로 삼지 않는다.
-    """
+    """Use short numbered names unless the caller opts into potentially long descriptive labels."""
     if not auto:
         return f"fig{index}"
     label = re.search(r'aria-label="([^"]+)"', svg)
@@ -110,18 +102,18 @@ def guess_name(html, svg, index, auto=False):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="HTML의 인라인 SVG를 자립형 파일로 추출")
-    ap.add_argument("html", help="원본 HTML 경로")
-    ap.add_argument("--out-dir", required=True, help="저장할 디렉터리 (보통 노트 폴더의 attachments)")
-    ap.add_argument("--prefix", default="", help="파일명 접두사 (예: oauth)")
-    ap.add_argument("--names", default="", help="쉼표로 구분한 파일명 목록 (순서대로 적용)")
-    ap.add_argument("--no-background", action="store_true", help="배경 rect를 넣지 않음")
-    ap.add_argument("--auto-name", action="store_true", help="aria-label/figcaption에서 파일명 추론 (기본은 fig1, fig2…)")
+    ap = argparse.ArgumentParser(description="Extract inline SVGs from HTML as standalone files")
+    ap.add_argument("html", help="Path to the source HTML")
+    ap.add_argument("--out-dir", required=True, help="Output directory, usually the note attachment folder")
+    ap.add_argument("--prefix", default="", help="Filename prefix, such as oauth")
+    ap.add_argument("--names", default="", help="Comma-separated basenames in document order")
+    ap.add_argument("--no-background", action="store_true", help="Omit the background rectangle")
+    ap.add_argument("--auto-name", action="store_true", help="Use aria-label or figcaption instead of fig1, fig2, …")
     args = ap.parse_args()
 
     src = Path(args.html).expanduser()
     if not src.is_file():
-        print(f"파일을 찾을 수 없음: {src}")
+        print(f"File not found: {src}")
         return 2
     html = src.read_text(encoding="utf-8")
 
@@ -131,11 +123,11 @@ def main():
     light, dark, rules = parse_css_blocks(html)
     svgs = re.findall(r"<svg\b.*?</svg>", html, re.S)
     if not svgs:
-        print("인라인 SVG를 찾지 못했습니다.")
+        print("No inline SVGs found.")
         return 1
 
     given = [n.strip() for n in args.names.split(",") if n.strip()]
-    print(f"\nSVG {len(svgs)}개 추출 → {out_dir}\n")
+    print(f"\nExtracting SVGs ({len(svgs)}) to {out_dir}\n")
     written = []
 
     for i, svg in enumerate(svgs, 1):
@@ -150,7 +142,7 @@ def main():
             if fill.strip("var(-)") not in [k.strip("-") for k in light]:
                 fill = "#f8fafa"
             bg = f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="{fill}"/>\n'
-            # 배경에 쓰인 변수도 정의에 포함되도록 style을 다시 만든다
+            # The new background can introduce a variable absent from the original drawing.
             used |= set(re.findall(r"var\((--[a-z0-9-]+)\)", bg))
             style = build_style(light, dark, rules, used)
 
@@ -167,10 +159,10 @@ def main():
         written.append(fname)
 
         missing = used - set(light) - set(dark)
-        flag = f"  변수 누락 {sorted(missing)}" if missing else ""
+        flag = f"  Missing variables: {sorted(missing)}" if missing else ""
         print(f"  {i}. {fname}{flag}")
 
-    print("\n노트에 넣을 임베드 구문:\n")
+    print("\nSVG embeds for Obsidian only. Convert to PNG for Quiet.\n")
     for f in written:
         print(f"  ![[{f}]]")
     print()

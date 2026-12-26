@@ -1,12 +1,12 @@
 ---
 name: design-system
-description: 웹, iOS, Android, macOS 앱 화면이나 UI 컴포넌트를 만들거나 수정할 때 사용한다. Apply existing design tokens for frontend layout, typography, spacing and responsive UI. 자간, 여백, 정렬, 테마, 반응형 수정도 포함한다. 서버 작업과 검토 전용 요청은 제외한다.
+description: Build or change web, iOS, Android and macOS screens and UI components using existing design tokens. Covers layout, typography, tracking, spacing, alignment, themes and responsive behavior. Skip backend and review-only work.
 ---
 
-# 화면 구현
+# Screen implementation
 
-1. 대상 앱에서 가장 가까운 DESIGN.md와 연결된 테마, 공통 컴포넌트, 비슷한 화면을 읽는다. 변경할 화면과 상태를 정한다. 문서가 없으면 기존 관례를 따른다. 새 제품의 규칙부터 정해야 할 때만 design-init을 사용한다.
-2. 요청한 요소를 기존 역할별 토큰에 연결한다. 예를 들어 카드 안쪽 여백과 카드 사이 간격은 현재 값이 같아도 서로 다른 역할이다. 부모의 gap과 자식의 margin이 중복되는지 확인한다. 디자인과 코드가 다르면 사용자의 명시적 요구와 제품 기준에 맞춰 필요한 범위만 고친다.
-3. 글꼴이 로드된 뒤 실제 한글, 영문, 숫자, 긴 제목을 확인한다. 잘리는 글자를 맞추려고 자간을 줄이기 전에 가용 폭, 줄바꿈, 최소 너비와 고정 높이를 점검한다. 시스템 글자 확대와 안전 영역을 유지한다.
-4. 새 값이 필요하면 기존 척도에서 선택한다. 공통 토큰 변경은 다른 사용처에 미치는 영향을 확인한다. 제품 규칙이 바뀔 때만 DESIGN.md를 갱신한다.
-5. UI 변경 후 design-review를 사용해 실제 화면을 검증한다. 해당 스킬을 읽을 수 없으면 직접 렌더링해 변경한 상태와 좁은 폭에서 정렬, 넘침, 키보드 포커스를 확인한다. 실행 결과와 남은 제한을 구분한다.
+1. Read the nearest DESIGN.md, linked theme, shared components and similar screens for the target app. Identify affected states. Follow existing conventions if the document is absent. Use design-init only when establishing product rules.
+2. Map each element to a token by role. Card padding and the gap between cards can have the same value but different purposes. Check for parent gaps combined with child margins. Resolve design and code differences within scope using explicit requirements and product rules.
+3. After fonts load, inspect Korean, English, numbers and long titles. Check available width, wrapping, minimum widths and fixed heights before tightening letter spacing. Preserve system text scaling and safe areas.
+4. Choose new values from the existing scale. Check other consumers before changing shared tokens. Update DESIGN.md only when product rules change.
+5. Use design-review after UI changes. If unavailable, render the affected states directly and check alignment, overflow and keyboard focus at normal and narrow widths. Separate observations from remaining limitations.

@@ -1,122 +1,61 @@
-# eyedroot-marketplace
+# eyedroot marketplace
 
-- 비즈([@eyedroot](https://github.com/eyedroot))의 personal plugin marketplace
-- 글쓰기 스타일, 업무 자동화 등 개인용 plugin / skill 모음
-- **claude-code**와 **codex** 양쪽에서 동작하도록 SKILL.md 표준 포맷으로 작성
+[한국어](README.ko.md) · [Software guide](plugins/software/README.md) · [Installation](#installation)
 
-## 포함된 plugin
+Reusable skills for Claude Code and Codex. Start with **software:app-defaults** when building a desktop or mobile app. It covers the everyday details that rarely make it into the first prompt, including Cmd+P file search, Light, Dark and System appearance options, and draft recovery after an update.
 
-- [design](plugins/design/README.md) · 제품별 디자인 기준 설정(`design-init`), UI 구현(`design-system`), 화면 검증(`design-review`)
-- `bullet-style`
-  - 별도로 보관할 한국어 노트를 bullet과 indent로 구조화하는 스타일 plugin
-  - 포함 skill
-    - `bullet-notes`
-      - bullet 중심 구조화
-      - 두괄식
-      - 간단명료한 명사형 종결 어미
-      - codex에서는 스킬을 명시적으로 호출할 때만 적용
-- `wiki-brief`
-  - 작업 결과·조사 내용·API 변경을 다른 사람이 읽을 Wiki 공유 문서로 정리하는 plugin
-  - 포함 skill
-    - `wiki-brief`
-      - 독자와 독자가 할 일을 먼저 정하고, 독자가 바로 이해할 수 없는 정보는 뺌
-      - 표와 bullet 중심의 짧은 구성
-      - 참고 절과 뺀 항목 목록은 요청할 때만 작성
-      - codex에서는 스킬을 명시적으로 호출할 때만 적용
-- `note-writing`
-  - 마크다운 노트 앱(Quiet, Obsidian)의 노트를 마크다운으로 작성하고 도해는 SVG 원본을 PNG로 변환해 넣는 plugin
-  - 포함 skill
-    - `note-writing`
-      - 끝난 작업의 기록 노트에 담을 내용과 절 순서
-      - 자립형 SVG 골격 생성, PNG 변환, 노트 검증 스크립트
-      - Quiet과 Obsidian의 렌더링 차이 정리
-- `with-codex`
-  - Workflow plugin that wraps Claude's primary pass and Codex's cross-verification under one slash command
-  - Included command
-    - `/with-codex`
-      - Primary Claude pass
-      - Auto-routes to `/codex:rescue` when stuck, `/codex:review` when done
-      - Reports agreements and disagreements between the two agents explicitly
+[![Desktop and mobile app defaults, including shortcuts, file moves, draft recovery and localization](plugins/software/assets/app-defaults.png)](plugins/software/README.md)
 
-## 설치
+[Download the graphic for X](plugins/software/assets/app-defaults.png) · [Editable SVG](plugins/software/assets/app-defaults.svg) · [Post draft](plugins/software/README.md#x-post)
 
-### Claude Code
+## Plugins
 
-- 원격 마켓플레이스로 등록 (GitHub push 후 가능)
-  ```bash
-  /plugin marketplace add eyedroot/eyedroot-marketplace
-  /plugin install bullet-style@eyedroot
-  ```
-- 로컬 경로로 등록 (개발 / 테스트용)
-  ```bash
-  /plugin marketplace add /path/to/eyedroot-marketplace
-  ```
+| Plugin | Skills or command | Use it for |
+| --- | --- | --- |
+| [software](plugins/software/README.md) | app-defaults | [Desktop](plugins/software/skills/app-defaults/references/desktop.md) and [mobile](plugins/software/skills/app-defaults/references/mobile.md) behavior, settings, localization and updates |
+| [design](plugins/design/README.md) | design-init, design-system, design-review | Product rules, UI implementation and visual verification |
+| [bullet-style](plugins/bullet-style/README.md) | bullet-notes | Korean notes with nested bullets, on explicit request |
+| [wiki-brief](plugins/wiki-brief/README.md) | wiki-brief | Reader-focused wiki summaries, on explicit request |
+| [note-writing](plugins/note-writing/README.md) | note-writing | Quiet and Obsidian notes with portable diagrams |
+| [with-codex](plugins/with-codex/README.md) | /with-codex:with-codex | Claude Code command for a second opinion from Codex |
 
-### Codex CLI
+## Installation
 
-- codex는 두 경로에서 SKILL.md를 탐색해요
-  - `~/.codex/skills/`
-    - 전역 (모든 codex 세션에서 적용)
-  - `<project>/.agents/skills/`
-    - 프로젝트 단위 (해당 repo에서만 적용)
-- 마켓플레이스 내부 skill을 그대로 심볼릭 링크하면 양쪽에서 같은 파일을 공유할 수 있어요
+### Claude Code marketplace
 
-#### 전역 설치
+After publication, install the desired plugin from GitHub. Replace software with another plugin name as needed.
 
-```bash
-git clone https://github.com/eyedroot/eyedroot-marketplace.git
-cd eyedroot-marketplace
-
-mkdir -p ~/.codex/skills
-ln -s "$(pwd)/plugins/bullet-style/skills/bullet-notes" ~/.codex/skills/bullet-notes
+```text
+/plugin marketplace add eyedroot/marketplace
+/plugin install software@eyedroot
 ```
 
-#### 프로젝트 단위 설치
+In a new session, try `/software:app-defaults Build a Markdown editor for macOS.`
+
+### Local installation
+
+From the checkout root, link the skill for Codex and Claude Code. Keep just the desired host if you already installed the plugin elsewhere. Existing paths are preserved.
 
 ```bash
-cd <your-project>
-mkdir -p .agents/skills
-ln -s /path/to/eyedroot-marketplace/plugins/bullet-style/skills/bullet-notes .agents/skills/bullet-notes
+for base in "$HOME/.agents/skills" "$HOME/.claude/skills"; do
+  mkdir -p "$base"
+  target="$base/app-defaults"
+  if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+    ln -s "$PWD/plugins/software/skills/app-defaults" "$target"
+  fi
+done
 ```
 
-## 디렉토리 구조
+Start a new session. Use the name shown in the skill picker. For this checkout the names are `$software:app-defaults` in Codex or `/app-defaults` in Claude Code. For other skills, use their folder under `plugins/<plugin>/skills/`. See [design setup](plugins/design/README.md) for the optional web checks.
 
-- 마켓플레이스 루트
-  - `.claude-plugin/marketplace.json` — 등록된 plugin 목록
-  - `plugins/<plugin>/` — plugin 본체가 들어가는 위치
-- plugin 디렉토리 내부 규칙
-  - `.claude-plugin/plugin.json` — plugin 메타데이터
-  - `README.md` — 설치 안내, 사용법
-  - 구성요소별 디렉토리 (필요한 것만 두면 됨)
-    - `skills/<skill>/SKILL.md` — claude-code · codex 공용 skill
-    - `commands/<command>.md` — claude-code 슬래시 명령
-    - `agents/`, `hooks/`, `mcp/` — 다른 Claude Code 구성요소도 동일 패턴
+Automatic selection depends on the host and request. For consistent use, add this instruction to the project's AGENTS.md or CLAUDE.md.
 
-## 호환성 노트
+> Read app-defaults when starting or reviewing a desktop or mobile product. For feature changes, apply only the relevant platform guidance within the requested scope.
 
-- SKILL.md frontmatter 스키마
-  - 필수 필드
-    - `name`
-    - `description`
-  - claude-code와 codex가 같은 SKILL.md 파일을 재사용
-  - codex 전용 호출 정책은 각 스킬의 `agents/openai.yaml`에서 관리
-- 자동 설치 범위
-  - claude-code
-    - 마켓플레이스 명령어로 자동 설치
-  - codex
-    - 수동 심볼릭 링크 필요 (위 설치 안내 참조)
+For project-only use, link the skill under the target project’s `.agents/skills/` instead. For local Claude Code marketplace testing, use `/plugin marketplace add /absolute/path/to/marketplace` instead of linking the same skill twice.
 
-## 참고
+## Repository layout
 
-- claude-code 마켓플레이스 문서
-  - https://code.claude.com/docs/en/plugin-marketplaces
-- claude-code plugin 레퍼런스
-  - https://code.claude.com/docs/en/plugins-reference
-- codex Agent Skills 문서
-  - https://developers.openai.com/codex/skills
+The [catalog](.claude-plugin/marketplace.json) points to each plugin's `.claude-plugin/plugin.json`. Shared skills use `skills/<name>/SKILL.md`. Codex-specific invocation policies live in `agents/openai.yaml` when needed. Claude Code commands live in `commands/`.
 
-## 라이선스
-
-- MIT
-
-> 자기다운 도구가 결국 가장 자주 손에 잡히는 법이라, 이 마켓플레이스는 비즈 본인을 위한 도구함이에요.
+[Claude Code plugins](https://code.claude.com/docs/en/plugin-marketplaces) · [Codex skills](https://developers.openai.com/codex/skills/) · [MIT license](LICENSE)

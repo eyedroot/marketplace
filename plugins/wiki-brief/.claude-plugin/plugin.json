@@ -1,7 +1,7 @@
 {
   "name": "wiki-brief",
-  "description": "명시적으로 호출해 작업 결과·조사 내용·API 변경을 다른 사람이 읽을 Wiki 공유 문서로 정리하는 plugin. 독자가 읽는 자리에서 이해할 수 없는 정보를 걸러 내고 표와 bullet로 짧게 구성.",
-  "version": "0.1.1",
+  "description": "Turn research, work results, and API changes into concise wiki pages for a specific audience. Explicit invocation only.",
+  "version": "0.1.2",
   "author": {
     "name": "비즈",
     "email": "eyedroot@gmail.com",
@@ -9,5 +9,5 @@
   },
   "license": "MIT",
   "keywords": ["writing", "wiki", "confluence", "korean", "documentation", "sharing", "brief"],
-  "homepage": "https://github.com/eyedroot/eyedroot-marketplace"
+  "homepage": "https://github.com/eyedroot/marketplace"
 }

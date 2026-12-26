@@ -1,218 +1,216 @@
-# 문서 유형별 골격과 예시
+# Wiki brief examples
 
-예시의 서비스, 필드, 수치는 모두 가상의 값임.
+All services, fields, and figures are fictitious. These English examples illustrate structure and selection. Use the document language and register specified by the skill or the user.
 
-## 목차
+- [Selecting details](#selecting-details)
+- [Implementation guide for another team](#implementation-guide-for-another-team)
+- [API integration guide](#api-integration-guide)
+- [Findings and recommendations](#findings-and-recommendations)
+- [Specification changes](#specification-changes)
 
-- 선별 전후 예시
-- 유형 1: 다른 팀을 위한 적용 가이드
-- 유형 2: API 개발 안내서
-- 유형 3: 조사 결과와 개선 의견
-- 유형 4: 스펙 변경 정리
+## Selecting details
 
-## 선별 전후 예시
+The frontend team needs to show the coupon discount on the order screen.
 
-독자: 프론트엔드 개발자. 할 일: 쿠폰 할인 금액을 주문 화면에 반영함.
+### Source material
 
-### 선별 전
+- Commit `a1b2c3d` changed `OrderPriceCalculator::applyCoupon()` to include coupons in `final_amount`.
+- `coupon.enabled` in `config/billing.php` must be `true`. Staging enabled it on November 3. Production still has it set to `false`.
+- The team deferred a separate `discount_amount` field because of the settlement table structure.
+- The query joins `orders`, `order_items`, `coupons`, `coupon_usages`, and `settlements`.
+- The order preview returns the discounted amount in `final_amount`.
 
-```markdown
-- `a1b2c3d` 커밋에서 `OrderPriceCalculator::applyCoupon()`을 수정해 쿠폰 할인을 `final_amount`에 합산함
-- `config/billing.php`의 `coupon.enabled`가 `true`여야 동작하며 스테이지는 11월 3일에 켰고 운영은 아직 `false`임
-- 처음에는 `discount_amount` 필드를 따로 내려 주려 했으나 정산 테이블 구조 때문에 보류했음
-- `orders`, `order_items`, `coupons`, `coupon_usages`, `settlements` 5개 테이블을 조인함
-- 주문 미리보기 응답의 `final_amount`는 쿠폰 적용 후 금액임
-```
-
-### 선별 후
+### Brief
 
 ```markdown
-- **쿠폰 할인 전용 필드는 없음**. 할인이 반영된 금액으로만 내려옴
-    - 주문 미리보기의 `final_amount`
-- 할인 금액을 따로 보여 주려면 백엔드 응답 추가가 필요함. 미구현
-- 결제 서버에서 쿠폰 적용이 켜져 있어야 함. 운영은 현재 꺼져 있음
+- **The preview has no separate discount field**
+  - Display `final_amount` as the order total after the coupon discount
+- Showing the discount separately requires a backend response change. Unimplemented
+- The payment service must have coupons enabled. Currently off in production
 ```
 
-### 판정
+### Selection rationale
 
-| 원래 내용 | 판정 | 이유 |
+| Detail | Decision | Reason |
 | --- | --- | --- |
-| 커밋 해시, 메서드 이름 | 뺌 | 독자가 열어 볼 수 없고 할 일도 없음 |
-| 설정 파일 경로와 키 | 상태로 바꿈 | 독자에게 필요한 것은 켜져 있는지 여부 |
-| 스테이지를 켠 날짜 | 뺌 | 독자가 할 일이 없음 |
-| 필드 분리를 보류한 경위 | 결과만 남김 | "전용 필드 없음, 미구현"이면 충분 |
-| 조인한 테이블 5개 | 뺌 | 백엔드 내부 구현 |
-| `final_amount`의 뜻 | 남김 | 독자가 화면에 쓰는 값 |
+| Commit and method | Omit | The reader takes no action on them |
+| Configuration path and key | Describe the state | The reader needs to know whether coupons work |
+| Staging activation date | Omit | The date has no effect on the screen |
+| Reason for deferring the field | Keep only the outcome | The missing field determines what can be shown |
+| Five joined tables | Omit | Backend implementation detail |
+| Meaning of `final_amount` | Keep | This is the value the screen displays |
 
-## 유형 1: 다른 팀을 위한 적용 가이드
+## Implementation guide for another team
 
-어미는 개조식. 절에 번호를 붙임.
-
-```markdown
-## 개요
-
-- (기능)을 (화면)에 반영할 때 필요한 조건과 (독자 팀) 작업을 정리함
-    - 정책은 상위 문서 [(문서명)](링크) 참고
-- 화면별 상세는 [(안내서)](링크)에 있음
-
-## 1. 화면에 보이는 위치
-
-- **(놓치면 안 되는 사실)**. (그래서 어떻게 내려오는지)
-    - (응답 A)의 `field_a`
-    - (응답 B)의 `field_b`
-- (지금 할 수 없는 것). 미구현
-
-## 2. 동작하는 조건
-
-- (조건 1). 현재 (상태)
-- (조건 2)
-- (독자 팀에서 할 것이 없으면 그렇게 적음)
-
-## 3. 값
-
-| 구분 | 항목 | 값 A | 값 B (임시값) |
-| --- | --- | --- | --- |
-
-## 4. (독자 팀) 작업
-
-- (해야 하는 것)
-    - (지금 상태가 어떤지)
-- (결정이 안 된 것)은 (누구) 확인 필요
-
-## 5. 남은 것
-
-- (남은 일) (담당)
-- (확정 안 된 값)
-```
-
-## 유형 2: API 개발 안내서
-
-어미는 합니다체, bullet 끝 마침표 생략. 전체 필드와 오류 코드는 API 문서 링크로 넘김.
+Use compact endings for an internal checklist. Number the sections.
 
 ```markdown
-## 개요
+## Overview
 
-- (기능)은 (한 문장 정의)입니다
-    - (사용자가 무엇을 하면 무엇이 되는지)
-- API별 요청·응답 필드와 오류 코드는 [API 문서](링크)에서 확인합니다
-- (기존 응답)에 `new_field`가 추가됐습니다
-    - `false`면 (화면 동작 A), `true`면 (화면 동작 B)를 보여 줍니다
-    - (값이 바뀌는 시점과 다시 불러와야 하는 대상)
+- Conditions and team responsibilities for adding [feature] to [screen]
+  - [Policy](policy-link)
+- [Screen guide](guide-link)
 
-## (화면 흐름 이름)
+## 1. Display locations
 
-- (흐름의 규칙 1문장). **(독자가 놓치면 안 되는 부분)**
+- **[Critical constraint]** and its effect on the response
+  - `field_a` in [response A]
+  - `field_b` in [response B]
+- [Unsupported behavior] remains unimplemented
 
-| 동작 | Method | 경로 | 비고 |
+## 2. Conditions
+
+- [Required condition] and [current state]
+- [Additional condition]
+- [Whether the reader must act]
+
+## 3. Values
+
+| Category | Item | Value A | Value B (provisional) |
 | --- | --- | --- | --- |
+| [Category] | [Item] | [A] | [B] |
 
-- (표에 담기지 않는 제약: 최대 개수, 기본값)
+## 4. Team tasks
 
-## (응답 이름)
+- [Required action]
+  - [Current state]
+- [Open decision] needs confirmation from [owner]
 
-- `field_a`, `field_b`는 **(무엇 기준 값)**입니다
-- `field_c`는 (뜻)입니다
-    - (값이 없을 때와 바뀌는 조건)
-    - (화면에서 이 값으로 할 일)
+## 5. Outstanding work
 
-(응답 예시 JSON)
-
-- `state`로 (무엇)을 그립니다
-
-(값 목록 코드 블록)
+- [Task] ([Owner])
+- [Unconfirmed value]
 ```
 
-값 목록은 이렇게 적음.
+## API integration guide
+
+Use formal polite Korean and omit periods at the ends of bullets. Link to the API documentation for complete field and error lists.
+
+```markdown
+## Overview
+
+- [Feature definition]
+  - [User action and result]
+- [Request fields, responses, and error codes](api-link)
+- [Existing response] now includes `new_field`
+  - Show [A] for `false` and [B] for `true`
+  - [When the value changes and what to refresh]
+
+## [Screen flow]
+
+- [Flow rule] and **[critical constraint]**
+
+| Action | Method | Path | Notes |
+| --- | --- | --- | --- |
+| [Action] | [Method] | [Path] | [Notes] |
+
+- [Limit or default missing from the table]
+
+## [Response name]
+
+- `field_a` and `field_b` use **[reference value]**
+- `field_c` represents [meaning]
+  - [When it changes or is absent]
+  - [Resulting UI action]
+  - [Place the response JSON here]
+
+- Render [component] according to `state`
+```
+
+List values with their meanings in a code block.
 
 ```text
-addable       담을 수 있음
-added         이미 담김
-unsupported   담을 수 없는 유형
+addable       Can be added
+added         Already added
+unsupported   This type cannot be added
 ```
 
-## 유형 3: 조사 결과와 개선 의견
+## Findings and recommendations
 
-사실은 개조식, 도입 문장과 의견 절은 합니다체.
+Use compact endings for factual sections and formal polite Korean for the introduction and recommendations.
 
 ```markdown
-(무슨 일이 있어 무엇을 공유하고 제안하는지 1~2문장, 합니다체)
+[One or two sentences on the event, findings, and proposal]
 
-## 1. (비교 대상의 현재 값)
+## 1. Current values
 
-| 환경 | 값 |
+| Environment | Value |
 | --- | --- |
+| [Environment] | [Value] |
 
-- (표에서 읽어야 할 것: 무엇이 같고 무엇이 다른지)
+- [What the comparison shows]
 
-## 2. (차이)
+## 2. Differences
 
-| 항목 | 조사 범위 | 차이 |
+| Item | Scope | Difference |
 | --- | --- | --- |
+| [Item] | [Scope] | [Difference] |
 
-- (차이 종류 A)
-    - `대상`: (환경별 값)
-- (차이 종류 B)
-    - `대상`: (대표 1개) 등 N개가 (환경)에 없음
-- (조사한 범위에서 같았던 것)
+- [Difference A]
+  - [Target and values by environment]
+- [Difference B]
+  - [Count] missing in [environment], including [example]
+- [What matched within the scope]
 
-## 3. 차이로 인해 발생한 이슈
+## 3. Incidents
 
-(몇 건이었는지 1문장, 합니다체)
+[Number of incidents]
 
-### (이슈 이름)
+### [Incident name]
 
-- (사전에 확인한 것)
-- (운영에서 달랐던 것)
-    - (결과: 수치와 영향)
-    - (조치)
-- (사전에 발견할 수 없었던 이유)
+- [What was checked earlier]
+- [What differed in production]
+  - [Measured impact]
+  - [Action taken]
+- [Why the earlier check missed it]
 
-## 4. 의견
+## 4. Recommendations
 
-- (제안 1)이면 좋겠습니다
-    - (우선 대상)
-    - (이후 운영 방식)
-- (우선순위가 낮다고 보는 것과 근거)
-- (제안을 적용해도 남는 문제와 필요한 절차)
+- [Proposal]
+  - [First target]
+  - [Ongoing process]
+- [Lower-priority work and reason]
+- [Remaining issue and required procedure]
 ```
 
-## 유형 4: 스펙 변경 정리
+## Specification changes
 
-어미는 개조식. 변경점은 표 하나에 모음.
+Use compact endings and collect the changes in a single table.
 
 ```markdown
-## 개요
+## Overview
 
-- (무엇을 위해 어떤 엔드포인트/기능을 어디에 추가하는지)
-- (성격: 임시인지, 언제까지 쓰는지)
-- 기존 논의는 [(원 스펙 문서)](링크) 기준이고, 변경점은 문서 하단에 정리함
+- [Endpoint or feature, destination, and purpose]
+- [Whether the change is temporary and when it expires]
+- [Original specification](spec-link) and differences below
 
-## 현재 스펙
+## Current specification
 
-### 요청
+### Request
 
-(요청 예시 JSON)
+[Request JSON]
 
-- `field_a`: 필수, (형식)
-- `field_b`: 필수
+- `field_a` is required and uses [format]
+- `field_b` is required
 
-### 성공 응답 (200)
+### Success response (200)
 
-(응답 예시 JSON)
+[Response JSON]
 
-- `field_c`: (값의 뜻)
-- `field_d`가 `null`이면 `reason`에 사유 코드가 채워짐
+- `field_c` represents [meaning]
+- When `field_d` is `null`, `reason` contains the reason code
 
-### 실패 응답
+### Error responses
 
-- `401`: (사유)
-- `404`: (사유)
+- `401` for [reason]
+- `404` for [reason]
 
-## 기존 논의와의 차이
+## Changes from the original specification
 
-| 항목 | 기존 논의 | 현재 구현 | 변경 사유 |
+| Item | Previous agreement | Current implementation | Reason |
 | --- | --- | --- | --- |
+| [Item] | [Previous] | [Current] | [Reason] |
 
-- 변경 없이 유지된 정책
-    - (정책 1)
+- Unchanged policies
+  - [Policy]
 ```

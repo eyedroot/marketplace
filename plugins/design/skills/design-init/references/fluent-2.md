@@ -1,5 +1,5 @@
 # Fluent 2
 
-- [Layout](https://fluent2.microsoft.design/layout)의 4px 기반 척도에서 값과 레이블, 필드 사이, 섹션 사이 순으로 간격을 넓힌다. 아이콘의 내부 여백을 보정할 때는 2·6·10px도 검토한다.
-- 카드 안쪽 여백은 컨테이너가, 반복 항목 간격은 부모 레이아웃이 관리한다. 도구 모음과 본문의 시작선을 비교한다.
-- 마우스와 키보드로 같은 동작에 접근할 수 있는지 확인한다. 포커스나 선택 테두리가 나타날 때 주변 요소가 움직이지 않게 한다.
+- Use the 4px scale in [Layout](https://fluent2.microsoft.design/layout). Increase spacing from label-value pairs to fields to sections. Consider 2, 6 or 10px for optical icon adjustments.
+- Let containers own card padding and parents own gaps between repeated items. Compare toolbar and content edges.
+- Make actions reachable by mouse and keyboard. Focus and selection borders should leave nearby elements in place.

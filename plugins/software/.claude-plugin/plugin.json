@@ -1,0 +1,9 @@
+{
+  "name": "software",
+  "description": "Build or review desktop and mobile app defaults, from language selection to safe updates.",
+  "version": "0.1.0",
+  "author": { "name": "eyedroot" },
+  "license": "MIT",
+  "homepage": "https://github.com/eyedroot/marketplace",
+  "keywords": ["desktop", "mobile", "localization", "tauri", "swift", "expo"]
+}

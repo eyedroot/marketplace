@@ -1,213 +1,144 @@
 ---
 name: note-writing
-description: 마크다운 노트 앱(Quiet, Obsidian)의 노트를 마크다운으로 작성하고, 도해가 필요하면 자립형 SVG 원본을 만들어 PNG로 변환해 넣는 방법. 끝난 작업의 기록 노트에 담을 내용과 절 순서도 정함. 노트 라이브러리나 vault에 노트를 만들거나 고칠 때, 계획 문서나 조사 결과를 노트로 백업하거나 정리할 때, 개념·흐름·아키텍처를 그림으로 설명해야 할 때, 노트에서 그림이 안 보이거나 글자로 나오거나 검게 나올 때, HTML 문서를 노트로 옮길 때 사용. "Quiet에 정리해줘", "노트로 만들어줘", "옵시디언에 저장", "다이어그램 넣어줘", "그림으로 설명해줘", "그래픽 넣어줘", "노트에서 그림이 안 보여" 같은 요청에 반드시 적용. Quiet은 SVG 임베드를 그리지 않고 Obsidian은 노트 안의 style 태그를 제거하므로, 노트에 그림을 넣기 전에 먼저 읽을 것. Quiet 명령 사용법 자체는 quiet-md 스킬이 담당함.
+description: Write or edit Markdown notes in Quiet libraries and Obsidian vaults. Use for project records, plan backups, research summaries, HTML imports, diagrams that explain concepts or workflows, and missing, literal or black diagrams in notes. Keep editable SVG sources and embed PNG copies.
 ---
 
-# 노트 작성
+# Markdown notes for Quiet and Obsidian
 
-마크다운 노트 앱에서 오래 살아남는 노트를 만드는 방법. 핵심 판단은 **본문은 마크다운으로, 그림은 자립형 SVG 원본을 PNG로 변환해 넣는 것**임.
+1. Identify the library, app and a nearby note that demonstrates local conventions.
+2. Choose the structure. For completed work, use the project record below.
+3. Write Markdown. Use the Quiet CLI for a Quiet library.
+4. Use Mermaid for a short flowchart. Where layout or color conveys meaning, draw a self-contained SVG, convert it to PNG and embed the PNG.
+5. Inspect the rendered note and run the checker. State any checks you could not perform.
 
-## 이 방식을 쓰는 이유
-
-노트 앱마다 그림과 HTML을 다루는 방식이 다르고, 틀리면 노트를 연 사람이 깨진 화면을 봄.
-
-| 넣는 것 | Quiet | Obsidian |
-|---|---|---|
-| PNG 임베드 | 그림으로 표시 | 그림으로 표시 |
-| SVG 임베드 | `![[…svg]]` 글자가 그대로 보임 | 그림으로 표시 |
-| 본문의 HTML | 코드 블록으로 표시 | 렌더링하되 `<style>`, `<script>` 제거 |
-| Mermaid 코드 블록 | 도해로 표시 | 도해로 표시 |
-| 콜아웃 `> [!note]` | 표시 | 표시 |
-
-PNG는 두 앱에서 모두 보이므로 임베드는 PNG로 통일함. SVG는 고칠 때 쓰는 원본으로 같은 폴더에 같은 이름으로 둠. Quiet 열의 내용은 quiet 0.2.15에서 `quiet render`로 확인함(2026-12-21).
-
-## 작업 순서
-
-1. 노트가 들어갈 라이브러리와 앱을 확인함 (아래 "라이브러리 파악")
-2. 노트의 성격을 정함. 끝난 작업의 기록이면 "작업 기록 노트의 구성"을 먼저 따름
-3. 본문을 마크다운으로 작성해 저장함. Quiet 라이브러리면 `quiet` 명령으로 저장함
-4. 그림이 필요한 자리마다 SVG 원본을 만들고 PNG로 변환해 넣음 (아래 "도해")
-5. 화면을 확인함. Quiet은 `quiet render`로 PNG를 떠서 직접 읽고, `scripts/check_note.py`로 링크와 원본을 검사함
-
-## 라이브러리 파악
-
-`quiet ls`가 동작하면 Quiet이 여는 폴더 목록이 나옴. Quiet과 Obsidian이 같은 폴더를 함께 여는 경우도 있음(루트에 `.quiet`와 `.obsidian`이 모두 있음). 이때는 Quiet 규칙을 따르면 Obsidian에서도 문제가 없음.
+## Library and app
 
 ```bash
-quiet ls                                   # Quiet이 여는 폴더와 디스크 경로
-ls ~/Library/Mobile\ Documents/iCloud~md~obsidian/Documents/   # Obsidian iCloud vault
+quiet ls
+ls ~/Library/Mobile\ Documents/iCloud~md~obsidian/Documents/
 ```
 
-쓰기 전에 같은 폴더의 기존 노트 하나를 읽어 관례를 따름. 볼 것은 frontmatter 필드, 첨부 폴더 이름(`Attachments/`, `attachments/`), 끝부분의 절 구성(예: "확인할 것", "자세히 볼 노트")임.
+Check the existing frontmatter fields, the attachment folder's spelling and case, and the final sections of neighboring notes. Follow the user's language and the library's conventions.
 
-- **Quiet 라이브러리**: 파일을 직접 쓰지 않고 `quiet` 명령으로 씀. 명령 사용법은 quiet-md 스킬과 `quiet skill`을 따르고, 노트 작성에서 걸리는 지점은 `references/quiet.md`에 정리함
-- **Obsidian 전용 vault**: 파일시스템에 직접 쓰거나 Obsidian MCP를 씀. 문법과 함정은 `references/obsidian.md` 참고
+- For a folder with `.quiet`, read [Quiet](references/quiet.md). Write the note using `quiet`. Follow `quiet-md` and `quiet skill` for the CLI. Use this route even if the folder also has `.obsidian`.
+- For an Obsidian-only vault, read [Obsidian](references/obsidian.md). Use the filesystem or Obsidian MCP.
 
-## 작업 기록 노트의 구성
+Both apps render PNGs, Mermaid blocks and callouts. In Quiet 0.2.15, an SVG wiki embed appeared as literal text and HTML appeared as code. Obsidian renders standalone SVG files, but Reading view strips inline `<style>` and `<script>` elements. An inline SVG can turn black if its colors rely on the removed styles.
 
-작업이 끝난 뒤 남기는 노트는 계획 문서를 옮겨 적는 것이 아님. 체크리스트, 결정이 남은 것 표, 착수 전 코드 줄번호 조사는 그 시점의 작업 도구라서 끝난 뒤에는 뺌. 노트를 처음 여는 사람이 한 화면 안에서 무엇이 어떻게 바뀌었는지 알 수 있어야 함.
+## Project record
 
-작업 중에 쓰던 계획 파일을 "백업해 달라"는 요청도 같은 기준으로 처리함. 원문을 그대로 붙이지 말고 아래 구성으로 다시 씀. 원문 전체를 보존해야 하면 별도 파일로 첨부 폴더에 두고 노트에서 링크함.
+Give a new reader the outcome within the first screen. Omit planning checklists, superseded decision tables and line numbers from the initial investigation. For a backup of the plan, keep the complete original as a linked attachment when preservation matters. Follow an explicit request for a verbatim copy.
 
-절 순서는 다음을 기본으로 하고, 해당 없는 절은 뺌. 절 제목은 아래처럼 주제를 가리키는 명사구로 씀. "무엇이 바뀌었나" 같은 질문형이나 결론을 문장으로 단 제목은 쓰지 않음.
+Use noun phrases as headings and skip irrelevant sections.
 
-1. **변경 내용**: 전과 후를 세 문장 안에서
-2. **흐름**: 요청이나 절차가 지나가는 단계를 한 줄씩
-3. **핵심 결정**: 표 하나. 항목, 결정, 이유를 한 칸씩. 착수 전 결정과 구현 중 확정된 것을 합쳐 최종 상태만 적음
-4. **데이터**: 이름 규칙, 필드, 인덱스처럼 코드를 보지 않고도 알아야 하는 것
-5. **유지 조건**: 바꾸면 안 되는 외부 계약과 불변식
-6. **남은 작업**: 이 노트를 다시 열 이유가 되는 항목만
-7. **부록**: 실행 스크립트처럼 원문이 필요한 것. 설명 주석은 걷어내고 실행 문장만 남김
+1. **Changes**. Describe the before and after in up to three sentences.
+2. **Flow**. Give one step per line.
+3. **Decisions**. Use a table with one row per topic and columns for the final decision and reason.
+4. **Data**. Record fields, names and indexes the reader needs to know.
+5. **Constraints**. Identify external contracts and invariants that must hold.
+6. **Remaining work**. Include only items worth revisiting.
+7. **Appendix**. Include exact material such as runnable commands. Keep explanatory prose outside executable excerpts.
 
-분량 감각: 500줄짜리 계획 문서가 이 구성으로는 120줄 안에 들어감. 그보다 길어지면 계획 문서의 내용을 옮겨 적고 있는 것임.
+A 500-line plan may fit in a 120-line record. If the record is longer, look for planning details that no longer matter. In research notes, distinguish observations from inferences and group unresolved questions under a separate heading.
 
-조사나 개념 정리 노트는 확인한 사실과 추정을 구분해 쓰고, 코드로 확인하지 못한 항목은 "확인할 것" 절에 모음.
+## Markdown
 
-## 마크다운 작성
+### Callouts
 
-### 콜아웃
-
-강조 박스는 HTML `<div>`가 아니라 콜아웃으로 씀. 두 앱 모두 표시함.
+Give every callout a title. Quiet leaves the title blank otherwise. Use folding markers such as `> [!tip]-` only when the note can rely on Obsidian's behavior.
 
 ```markdown
-> [!note] 이 노트
-> 배경과 목적, 확인 기준일, 근거를 적음
+> [!note] Background
+> Include the purpose, evidence and verification date.
 
-> [!warning] 주의
-> 함정이나 제약을 적음
+> [!warning] Limits
+> Describe an important constraint.
 
-> [!tip] 용어 주의
-> 헷갈리기 쉬운 개념을 짚음
+> [!tip] Terminology
+> Explain an easily confused term.
 ```
 
-제목은 항상 적음. Quiet은 제목 없는 콜아웃에 종류 이름을 채워 주지 않음. 접힘 표시(`> [!tip]-`)는 Obsidian에서만 믿을 수 있음.
+### Links, images and tables
 
-### 링크와 그림
+- Link notes with `[[Note title]]`. If names collide, qualify the path as `[[Folder/Note title|Note title]]` to avoid Quiet's `ambiguous` error.
+- Embed a diagram as `![](Attachments/topic-flow.png)`. Use `![[Attachments/topic-flow.png|600]]` to set the width.
+- Use Markdown tables for values, mappings and glossaries. Reserve diagrams for relationships and order. Avoid duplicating the same information in both.
 
-- 노트 간 연결: `[[노트 제목]]`. 같은 제목의 노트가 2개 이상이면 Quiet이 `ambiguous` 오류로 저장을 거부하므로 `[[폴더/노트 제목|노트 제목]]`처럼 경로를 적음
-- 그림: `![](Attachments/그림.png)`. 폭을 줄이려면 `![[Attachments/그림.png|600]]`
-- 표와 그림이 같은 내용을 담으면 하나만 남김. 그림은 구조와 순서를, 표는 값의 대조를 맡김
+### Frontmatter
 
-### frontmatter
-
-기존 노트의 필드 구성을 따름. 새로 정할 때는 이 정도가 실용적임.
+Follow the library's existing fields. The following example uses a title, status, date and tags.
 
 ```yaml
 ---
-title: 문서 제목
-status: draft        # draft / reference / archived
+title: Document title
+status: draft
 created: 2026-07-28
 tags:
-  - 프로젝트명
-  - 티켓번호
+  - project-name
+  - ticket-number
 ---
 ```
 
-Quiet에서는 frontmatter를 본문에 넣지 않음. `quiet new --md`에 `---` 블록을 넣으면 구분선과 문단으로 저장됨. 본문만 만든 뒤 `quiet props 문서 --yaml '…'`로 넣음. Obsidian MCP의 `write_note`도 같은 이유로 전용 파라미터를 씀.
+Keep frontmatter separate from the body in `quiet new --md` and `quiet insert --md`. A literal YAML block becomes dividers and paragraphs. Use `quiet props` after creating the note. When using Obsidian MCP's `write_note`, pass frontmatter in its dedicated parameter.
 
-### 구두점으로 끝나는 강조
+### Emphasis next to punctuation
 
-Obsidian에서 여는 폴더라면 지킴. Quiet은 이 경우도 굵게 그리지만, CommonMark를 따르는 Obsidian은 닫는 `**` 직전이 구두점이고 직후에 문자가 붙으면 강조를 적용하지 않음.
+Obsidian follows the CommonMark delimiter rule. If punctuation immediately precedes the closing `**` and a letter follows it, the emphasis can fail. Quiet renders this case in bold. This often occurs when a Korean particle follows a parenthesized term. The same punctuation rule applies in English.
 
-```markdown
-정상: **권한 범위** 는 …          닫기 직전이 문자
-정상: **강조**입니다               조사가 붙어도 괜찮음
-깨짐: **권한 범위(scope)**는 …     닫기 직전이 ')' + 뒤에 '는'
-```
-
-닫는 기호 뒤에 공백을 넣거나(`**권한 범위(scope)** 는`) 조사를 강조 안으로 넣음(`**권한 범위(scope)는**`). `check_note.py`가 실제로 깨지는 자리만 골라냄.
-
-### 표
-
-비교, 매핑, 용어 사전은 마크다운 표로 씀. HTML `<table>`을 쓸 이유가 없음.
-
-## 도해
-
-### 형식 선택
-
-| 상황 | 형식 |
+| Source | Obsidian result |
 |---|---|
-| 참여자 색 구분, 좌우 비교, 경계 박스처럼 배치가 내용인 그림 | SVG 원본 → PNG |
-| 단계 몇 개짜리 단순 순서도, 금방 바뀔 그림 | Mermaid 코드 블록 |
+| `**re**start` | Bold |
+| `**(re)**start` | Literal markers |
+| `**(re)start**` | Bold |
 
-Mermaid는 본문에 글자로 남아 고치기 쉽고 두 앱이 모두 그림. 배치와 색을 직접 정해야 하면 SVG로 감.
+Include the suffix in the emphasis, or insert a space where the language permits. The checker flags likely failures.
 
-### SVG 원본에서 PNG까지
+## Diagrams
 
-```bash
-# 1. 골격 생성 (테마 변수, 배경, 화살촉, 글자 클래스가 채워져 있음)
-python scripts/svg_scaffold.py --out /tmp/work/flow.svg --kind sequence --width 950 --height 520 \
-  --roles "플레이어,서버,캐시,스토리지"
+Read [SVG layouts](references/svg-patterns.md) before drawing. For comparisons, align corresponding elements horizontally. For a sequence, number arrows along participant lifelines. For architecture, draw boundaries around components. Match each participant's box and outgoing arrows by color.
 
-# 2. '내용 시작' 아래에 도해를 그림. 좌표와 패턴은 references/svg-patterns.md
-
-# 3. PNG로 변환 (기본 라이트 테마, 2배 해상도)
-python scripts/svg_to_png.py /tmp/work/flow.svg
-
-# 4. 변환한 PNG를 직접 열어 겹친 글자와 잘린 선을 확인한 뒤, svg와 png를 노트의 첨부 폴더로 복사
-
-# 5. 노트에 넣음
-quiet insert "폴더/노트" --after '#12~abcd' --md '![](Attachments/flow.png)'
-```
-
-지킬 것:
-
-- **PNG는 `svg_to_png.py`로 만듦**: `rsvg-convert`는 CSS 변수(`var(--ink)`)를 해석하지 못해 SVG를 그대로 넘기면 색이 빠진 그림이 나옴. 스크립트가 변수를 실제 색으로 바꾼 임시 사본을 변환함
-- **SVG 원본을 PNG 옆에 같은 이름으로 둠**: 그림을 고칠 때 원본이 필요하고, `check_note.py`가 PNG가 원본보다 오래됐는지 봄
-- **파일 이름은 노트 주제를 앞에 붙인 영문 kebab-case**: `metadata-edge-playback-sequence.png`처럼. 임베드는 파일 이름으로 찾으므로 `fig1.png` 같은 이름은 다른 노트의 그림과 부딪힘
-- **작업은 임시 폴더에서**: 라이브러리 폴더에는 완성된 svg와 png만 복사함. 시험용 문서나 파일을 만들었으면 끝나고 지움
-- **PNG는 라이트 테마 1벌**: PNG에는 다크 모드 전환이 없음. 다크용이 필요하다고 요청받으면 `--theme dark --out …-dark.png`로 따로 만듦
-
-### 자립형 SVG의 필수 요소
-
-SVG 원본은 혼자서도 완결되게 만듦. 브라우저나 Obsidian에서 원본을 직접 열어도 같은 그림이 나와야 함.
-
-- `xmlns` 선언, `viewBox`와 `width`/`height`
-- 내부 `<style>`에 색 변수 정의와 `@media (prefers-color-scheme: dark)` 오버라이드
-- 배경 `rect` (SVG는 기본이 투명임)
-- `text{font-family:…}` 시스템 폰트 스택 (SVG의 `<text>`는 문서 폰트를 물려받지 않음)
-- 화살촉 `marker`는 파일 안 `<defs>`에 정의
-
-### 도해 레이아웃
-
-세 가지 형태로 대부분 해결됨. 좌표 계산과 구체적인 패턴은 `references/svg-patterns.md`에 정리해 둠. 도해를 그리기 직전에 읽음.
-
-- **비교형**: 좌우로 나눠 두 대상을 대조. 대응되는 항목을 같은 y에 둠
-- **시퀀스형**: 참여자별 세로 생명선에 번호 붙은 화살표. 절차 설명에 가장 많이 쓰임
-- **구조형**: 경계 박스와 구성 요소, 그 사이의 관계
-
-참여자가 여러 명이면 참여자마다 색을 부여하고, 그 참여자의 박스와 그가 보내는 화살표를 같은 색으로 묶음.
-
-## 검증
+Work in a temporary directory. Run scripts from the skill directory.
 
 ```bash
-# Quiet이 그리는 화면을 PNG로 떠서 읽음. 절 하나만 볼 때는 #REF와 --section
-quiet render "폴더/노트#12~abcd" --section --png --out /tmp/work/render.png
-
-# 임베드 대상 존재, SVG 원본 자립성, PNG가 원본보다 오래됐는지, 강조 문법
-python scripts/check_note.py "<라이브러리>/폴더/노트.md"
+python3 scripts/svg_scaffold.py --out /tmp/work/topic-flow.svg --kind sequence \
+  --width 950 --height 520 --roles "Player,Server,Cache,Storage"
 ```
 
-`quiet render` 결과에서 볼 것: 그림 자리에 `![[…]]` 글자나 "파일을 찾을 수 없습니다"가 없는지, frontmatter가 본문에 문단으로 들어가지 않았는지, 표가 잘리지 않았는지. Obsidian 전용 vault는 사용자에게 읽기 모드 확인을 요청함.
+Edit the accessible label and replace the example content below the `Diagram content` marker. Keep the SVG self-contained so a browser or Obsidian can open it independently.
 
-## HTML 원본이 있을 때
-
-이미 만들어진 HTML 문서를 노트로 옮길 때는 원본을 그대로 붙여넣지 않고 이렇게 나눔.
-
-- **본문**: 마크다운으로 다시 씀. 표는 마크다운 표, 강조 박스는 콜아웃, 코드는 코드블록
-- **그림**: `scripts/extract_svg.py`로 인라인 SVG를 자립형 파일로 뽑고, `svg_to_png.py`로 변환해 넣음
-- **원본 HTML**: 첨부 폴더에 그대로 두고 노트 상단에서 링크함
+- Include `xmlns`, `viewBox`, `width` and `height`.
+- Define colors in an internal `<style>` block with a `prefers-color-scheme: dark` override.
+- Add a background rectangle. SVG defaults to transparency.
+- Set a system font stack for `text`. An SVG file cannot rely on the note's font.
+- Define arrowheads as markers in the same file's `<defs>`.
 
 ```bash
-python scripts/extract_svg.py 원본.html --out-dir /tmp/work --prefix topic-fig
+python3 scripts/svg_to_png.py /tmp/work/topic-flow.svg
 ```
 
-## 참고 파일
+The converter resolves CSS variables in a temporary copy before calling `rsvg-convert`. Passing unresolved colors to the renderer can produce a black or colorless image. The default PNG uses the light palette at 2×. PNGs cannot switch themes. Only create an extra dark copy when requested, using `--theme dark --out /tmp/work/topic-flow-dark.png`.
 
-- `references/quiet.md`: Quiet에 노트를 쓸 때 걸리는 지점과 확인된 동작. Quiet 라이브러리에 쓰기 전에 읽음
-- `references/obsidian.md`: Obsidian 콜아웃 종류, 임베드 변형, 읽기 모드에서 사라지는 태그, CSS 스니펫. Obsidian 전용 vault에 쓸 때 읽음
-- `references/svg-patterns.md`: 비교형·시퀀스형·구조형 도해의 좌표 설계와 예시. 도해를 그리기 직전에 읽음
-- `scripts/svg_scaffold.py`: 자립형 SVG 골격 생성
-- `scripts/svg_to_png.py`: CSS 변수를 풀어 PNG로 변환
-- `scripts/extract_svg.py`: HTML에서 SVG를 자립형 파일로 추출
-- `scripts/check_note.py`: 노트, 임베드, SVG 원본 검증
+Open the PNG and check for overlaps and clipped lines. Copy only the finished SVG and PNG to the attachment folder, with the same basename in English kebab case. Include the topic to avoid filename collisions across notes. Keep the SVG for editing. The checker warns if the PNG is older than the source.
+
+```bash
+quiet insert "Folder/Note" --after '#12~abcd' --md '![](Attachments/topic-flow.png)'
+```
+
+Replace the example reference with the current block ID. Clean up only the test documents and files created for this task.
+
+## HTML imports
+
+Rewrite the body in Markdown with tables, callouts and fenced code. Extract inline SVGs, then convert them to PNGs using the steps above. Preserve the original HTML as an attachment and link it near the top of the note.
+
+```bash
+python3 scripts/extract_svg.py source.html --out-dir /tmp/work --prefix topic
+```
+
+## Verification
+
+```bash
+quiet render "Folder/Note#12~abcd" --section --png --out /tmp/work/render.png
+python3 scripts/check_note.py "/path/to/library/folder/note.md"
+```
+
+Inspect the rendered PNG for literal embed markup, missing-file errors, frontmatter visible in the body and clipped tables. For the entire Quiet note, omit the block reference and `--section`. In an Obsidian-only vault, inspect Reading view when available or tell the user what still needs checking there. The script checks embeds, source freshness, SVG definitions, frontmatter and emphasis. It cannot inspect the rendered layout.

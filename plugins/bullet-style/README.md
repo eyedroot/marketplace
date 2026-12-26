@@ -1,49 +1,23 @@
 # bullet-style
 
-- 별도로 보관할 한국어 노트를 bullet과 indent로 구조화하는 스타일 plugin
-- 일반 대화의 기본 답변 형식으로 자동 적용하지 않고, 스킬을 명시적으로 호출한 노트 산출물에만 적용
+[한국어](README.ko.md) · [Marketplace](../../README.md)
 
-## 핵심 특징
+Use [bullet-notes](skills/bullet-notes/SKILL.md) to turn working material into a **Korean note for later use**. The instructions are in English. The note uses short Korean endings and nested bullets.
 
-- bullet 중심 구조화
-  - 요청된 노트 본문은 prose보다 bullet으로
-  - indent depth로 위계 시각화
-- 두괄식
-  - 핵심 결론을 글머리에 배치
-- 간단명료한 명사형 종결 어미
-  - "~함", "~임", "~했음"
-  - 어미 규칙은 SKILL.md의 "톤과 어미" 섹션에서만 관리
-- 의도적으로 피하는 표현
-  - 이모지
-  - 과도한 동의 / 아첨
-  - 작업 소요 시간 추정
+## Example request
 
-## 포함된 skill
+> $bullet-style:bullet-notes Turn these troubleshooting notes into an Obsidian entry. Keep the failed attempts and the reason we chose the fix.
 
-- `bullet-notes`
-  - 별도 보관용 한국어 노트에 적용되는 스타일 가이드
-  - 적용 영역
-    - 노트 / 메모 / 회의록
-    - 업무 정리 / 보고서
-    - 기술 문서 / 트러블슈팅
-    - Confluence / Notion / Obsidian 페이지
+The note opens with the cause or conclusion. Supporting observations sit beneath it. Commands keep their original syntax, and the note ends after the last useful detail. See the [Korean example](README.ko.md#출력-예시) for the resulting style.
 
-## 적용 시점
+## Installation and invocation
 
-- 사용해야 할 때
-  - 사용자가 스킬을 직접 호출해 노트, 메모, 회의록 작성을 요청한 때
-  - 별도로 저장할 업무 정리, 보고서, 트러블슈팅 기록을 요청한 때
-  - Confluence / Obsidian / Notion에 붙여 넣을 문서 본문을 요청한 때
-- 사용하지 않을 때
-  - 일반 대화와 질의응답
-  - 코드 설명, 추천, 상담, 작업 진행 보고
-  - 코드 작성 위주 작업
+Install the plugin in Claude Code.
 
-## SKILL.md 위치
+```text
+/plugin install bullet-style --marketplace eyedroot/marketplace
+```
 
-- 경로
-  - `skills/bullet-notes/SKILL.md`
-- 호환
-  - claude-code와 codex 양쪽에서 동일한 SKILL.md를 사용
-  - 양쪽 모두 frontmatter는 `name` + `description` 표준 스키마
-  - codex에서는 `agents/openai.yaml`로 암묵적 호출을 끄고 명시적 호출만 허용
+Use it for meeting minutes, work logs, reports, troubleshooting records, or technical notes destined for Obsidian, Notion, or Confluence. For a short guide another team will act on, use [wiki-brief](../wiki-brief/README.md).
+
+Invoke the skill explicitly. In Codex, use `$bullet-style:bullet-notes`. With the Claude Code plugin, use `/bullet-style:bullet-notes`. Both read the same skill file. The [Codex policy](skills/bullet-notes/agents/openai.yaml) disables implicit invocation. Chat, code explanations, recommendations, and progress updates keep their usual style.

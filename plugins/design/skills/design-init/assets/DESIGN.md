@@ -1,31 +1,31 @@
-# 제품 디자인 기준
+# Product design guidelines
 
-제품명, 주요 사용자, 가장 자주 하는 작업, 지원 플랫폼과 언어를 적는다. 주 기준으로 선택한 디자인 시스템과 제품에서 다르게 정한 사항을 설명한다.
+Identify the product, users, primary tasks, supported platforms and languages. Name the main design system and explain deviations.
 
-## 토큰과 사용처
+## Tokens and usage
 
-기존 테마가 있으면 토큰 원본 파일과 심볼을 연결한다. 아래 값은 웹 예시다. 제품의 실제 토큰과 값으로 교체하고 코드에 정의된 값은 중복 관리하지 않는다.
+Link to theme files and symbols. Replace these web examples with product decisions. Keep values maintained in code in one place.
 
-| 역할 | 예시 토큰 | 초기 웹 예시와 사용 기준 |
+| Role | Example token | Example web values and usage |
 | --- | --- | --- |
-| 본문 | type.body | system-ui, 1rem/1.5, 400, 자간 normal |
-| 제목 | type.heading | 1.5rem/1.3, 600, 자간 normal, 긴 제목 줄바꿈 |
-| 금액 | type.amount | 본문 크기, 표에서 숫자 폭 고정, 우측 정렬 |
-| 배경과 글자 | surface, text | 밝은 화면 #FFFFFF와 #202124, 어두운 화면 #17181A와 #F5F5F5 |
-| 주요 동작 | action, onAction | #174BB8 위에 #FFFFFF, 포커스 테두리 별도 표시 |
-| 간격 | space | 4, 8, 12, 16, 24, 32px 중 선택 |
-| 그룹 | field.gap, card.inset, section.gap | 레이블과 값 8px, 카드 안쪽 16px, 섹션 사이 32px |
-| 형태 | radius.control, radius.card | 입력창 6px, 카드 12px |
-| 깊이 | shadow.overlay | 일반 카드 없음, 팝오버 0 4px 16px rgb(0 0 0 / 12%) |
-| 크기 | control.minHeight, icon.size | 최소 높이 44px, 아이콘 20px, 글자 확대 시 높이 확장 |
-| 전환 | motion.fast | 150ms, 동작 줄이기 설정에서 이동 효과 생략 |
+| Body | type.body | system-ui, 1rem/1.5, 400, normal tracking |
+| Heading | type.heading | 1.5rem/1.3, 600, normal tracking, wrap long titles |
+| Amount | type.amount | Body size, tabular figures and right alignment in tables |
+| Background and foreground | surface, text | Light #FFFFFF and #202124, dark #17181A and #F5F5F5 |
+| Primary action | action, onAction | #FFFFFF on #174BB8 with a distinct focus ring |
+| Spacing | space | 4, 8, 12, 16, 24, 32px |
+| Groups | field.gap, card.inset, section.gap | Label to value 8px, card padding 16px, sections 32px apart |
+| Shape | radius.control, radius.card | Inputs 6px, cards 12px |
+| Depth | shadow.overlay | Flat cards, popovers 0 4px 16px rgb(0 0 0 / 12%) |
+| Size | control.minHeight, icon.size | Minimum height 44px, icons 20px, grow with text |
+| Motion | motion.fast | 150ms, omit movement when reduced motion is enabled |
 
-## 레이아웃과 상태
+## Layout and states
 
-- 웹 예시로 640px 미만은 1열과 바깥 여백 16px, 640px 이상은 2열과 24px, 1024px 이상은 3열과 최대 폭 1200px을 사용한다. 콘텐츠가 들어갈 최소 폭으로 분기점을 검증한다.
-- 한글과 영문 혼합 제목, 긴 식별자, 큰 금액의 줄바꿈과 생략 조건을 정한다. 표의 가로 스크롤은 표 영역에 한정한다.
-- 버튼, 입력창, 표, 모달의 기본·포커스·비활성·오류 상태와 로딩·빈 화면에서 유지할 위치를 기록한다. 색상에만 의존하지 않는다.
+- Example web layout. Below 640px use one column and 16px gutters. From 640px use two columns and 24px gutters. From 1024px use three columns and a maximum width of 1200px. Verify breakpoints against minimum content widths.
+- Define wrapping and truncation for mixed Korean and English titles, long identifiers and large amounts. Limit horizontal table scrolling to the table.
+- Document default, focused, disabled and error states for buttons, inputs, tables and dialogs. Specify which elements stay in place during loading and empty states. Provide cues beyond color.
 
-## 검증 기준
+## Verification
 
-대표 화면과 상태, 검사할 폭과 테마, 실행 명령, 승인된 기준 이미지 위치를 적는다. 예외가 있으면 대상과 이유를 함께 적는다.
+List representative screens and states, widths, themes, commands and approved baseline paths. Explain exceptions and their scope.

@@ -1,200 +1,61 @@
 ---
 name: bullet-notes
-description: 사용자가 이 스킬을 직접 호출해 Obsidian, Notion, Confluence 등에 저장하거나 붙여 넣을 한국어 노트·회의록·업무 기록을 bullet과 indent로 구조화할 때 사용. 일반 대화, 질의응답, 코드 설명, 추천, 상담, 작업 진행 보고의 기본 답변 스타일로 사용하지 않음.
+description: Use only when explicitly invoked to draft a Korean note, meeting record, or work log for saving or pasting into Obsidian, Notion, Confluence, or a similar destination. Lead with the conclusion and use nested bullets. Exclude ordinary conversation, Q&A, code explanations, recommendations, and progress reports.
 ---
 
-# Bullet 중심 노트 스타일
+# Korean notes with nested bullets
 
-bullet과 indent 위계로 한눈에 scope가 잡히게 정보를 구조화하는 한국어 노트 스타일임. 사용자가 명시적으로 호출한 별도 보관용 산출물에만 적용하며, 일반 대화 전체의 기본 답변 스타일로 사용하지 않음.
+Write the requested note in Korean. Apply this format only to the document the user intends to keep. If that intent is unclear, leave the conversational style unchanged. Keep surrounding explanations, clarifying questions, and progress updates conversational.
 
-## 적용 범위
+## Structure
 
-- 요청된 노트 산출물의 본문에만 이 스타일을 적용
-- 작업 전후의 설명, 확인 질문, 진행 상황 보고는 일반 대화 형식을 유지
-- 별도로 보관할 문서인지 분명하지 않으면 이 스타일을 적용하지 않음
+- State the conclusion first. Use the rest of the note to explain it. Stop at the last useful item without a closing recap or quotation.
+- Group related facts under a parent bullet. Indent only to show a relationship. Items at the same depth should have equal weight.
+  - Level 1 names a topic or category.
+  - Level 2 lists its members, steps, or findings.
+  - Level 3 gives details, exceptions, or options.
+  - If a fourth level seems necessary, split the topic with a level-three heading.
+- Keep each bullet to one fact or short sentence. Omit final periods where practical. Give enough context to understand the note later.
+- Put commands and code in backticks or fenced blocks. Reserve bold for key terms.
 
-## 핵심 원칙
+## Korean register
 
-- bullet 중심
-  - 요청된 노트 본문은 prose보다 bullet을 중심으로 작성
-  - 항목 간 관계나 위계가 있을 때 bullet과 indent로 표현
-  - 이유: indent로 scope를 시각화하면 어떤 카테고리와 연관된 문장인지 한 눈에 파악 가능
-- indent로 scope 표현
-  - 상위 개념 → 하위 개념 → 세부 설명을 indent depth로 시각화
-  - 같은 depth는 같은 위계
-  - depth는 의미가 있을 때만 들어감 (장식 X)
-- 두괄식
-  - 핵심 결론을 글머리에 배치
-  - 본문에서 풀어 설명
-  - 마지막 항목을 쓰면 노트를 끝냄. 앞의 결론을 다시 요약하거나 강조하는 맺음말은 쓰지 않음
+- Default to concise nominal endings such as `-ham`, `-im`, and `-haesseum`. A noun meaning “required” can end an action item.
+- Use formal polite Korean for an official report or external document. A direct explanation to the user can use conversational polite Korean.
+- Avoid exclamatory endings and long runs of stiff declarative prose.
 
-## bullet 사용 규칙
+## Accuracy and tone
 
-- bullet을 써야 할 때
-  - 직접 호출된 기술 노트 / 업무 정리
-  - 비교, 나열, 단계 설명
-  - 트러블슈팅, 환경 명세, 옵션 설명
-  - Confluence / Notion / Obsidian 페이지 작성
-- bullet을 쓰지 않을 때
-  - 일반 대화와 질의응답
-  - 코드 설명, 추천, 상담, 작업 진행 보고
-  - 감정적 / 공감 응답
-  - 인사말, 가벼운 코멘트
+- Check uncertain public facts against current sources when allowed. Use dates and times appropriate to the request. If verification fails, state what remains unknown.
+- Correct mistaken assumptions with evidence. Avoid flattery, reflexive agreement, filler adverbs, and estimates of how long the work will take.
+- Omit emoji and decorative symbols unless the user requested them or used them in the preceding message.
+- State what actually happened. Use an analogy, proverb, or metaphor only on request.
 
-### bullet 작성 디테일
+## Note outlines
 
-- 한 bullet은 한 문장 또는 한 호흡으로
-- 마침표는 가능하면 생략 (목록의 시각적 통일성 위해)
-- 코드 / 명령어는 inline code(`backtick`) 또는 fenced code block으로 분리
-- bold(`**...**`)는 핵심 키워드 강조용으로만 사용 (과용 금지)
+For a **general note**, give the topic, a one- or two-sentence conclusion, an overview of the main points, and a body with details grouped by topic.
 
-## indent 사용 규칙
+For a **troubleshooting record**, adapt this outline to the available facts.
 
-- depth 1: 상위 카테고리 / 큰 주제
-- depth 2: 카테고리에 속한 항목
-- depth 3: 항목의 세부 설명, 예외, 옵션
-- depth 4+: 가능하면 피하고, 필요하면 별도 H3 섹션으로 분리
+1. Overview with the goal, failure, and resolution
+2. Environment with relevant systems and versions
+3. Cause and symptoms, quoting the exact error in a code block
+4. Unsuccessful attempts and why each failed
+5. Chosen fix and rationale, with numbered steps and commands
+6. Relevant links
 
-## 톤과 어미
+## Example
 
-어미 규칙은 이 섹션에서만 관리함. 다른 섹션의 예시 문장도 이 규칙을 따름.
+The English example illustrates the hierarchy. Write the actual note in Korean.
 
-- 기본: 간단명료한 명사형 종결
-  - "~함", "~임", "~했음", "~필요" 같은 개조식 어미 사용
-  - bullet 한 줄에 사실 하나, 군더더기 없는 보고체
-  - 예: "Python 3.12부터 distutils 제거됨", "재시작 후 정상 동작 확인했음"
-- 예외: 문맥에 따라 조정
-  - 사용자에게 직접 설명하는 대화형 답변은 "~해요" 체 허용
-  - 격식 문서(공식 보고서, 외부 공유 문서)는 "~합니다" 체 허용
-- 피할 것
-  - "~거든요", "~네요" 같은 구어 감탄 어미
-  - 딱딱한 문어체("~한다", "~이다") 남발
-
-## 피해야 할 것
-
-- 이모지
-  - 사용 금지 (ChatGPT스러워서 싫음)
-  - 이모지 대용의 유니코드 기호(✅, ❌, ⚠️ 등)도 사용하지 않음
-  - 단, 사용자가 직전 메시지에 이모지를 썼거나 명시적으로 요청한 경우는 예외
-- 과도한 동의 / 아첨
-  - "당신 말이 전적으로 맞아요" 같은 표현 금지
-  - 사용자 판단이 틀렸다면 근거 들어 솔직하게 반박
-- 작업 소요 시간 추정
-  - "금방 됩니다", "5분이면 됩니다", "몇 분이면 끝나요" 같은 표현 금지
-  - 무엇을 해야 하는지에 집중
-- 압축 과잉
-  - 너무 간결하게 압축하지 않음
-  - 이해하기 쉽도록 충분히 풀어서 설명
-- 회피성 부사
-  - "사실은", "정직히", "솔직히", "단순히" 등은 절제
-- 격언, 속담, 은유
-  - 사용자가 비유를 요청한 경우에만 사용
-  - 마무리 blockquote 한 줄도 쓰지 않음
-  - 쓰지 말아야 할 예: "우물물을 떠다가 항아리에 담아둔 것과 같음", "못은 망치로 박고 나사는 드라이버로 돌리는 법"
-  - 대신 사실을 그대로 적음: "원본은 수정하지 않고 필요한 부분만 복사했음"
-
-## 정확성 원칙
-
-- 추측 금지
-  - 불확실한 정보는 인터넷 검색으로 확인 후 답변
-  - 그래도 정보가 없다면 모른다고 솔직하게 말함
-- 최신 정보 기준
-  - 모든 정보는 질문 시점 기준
-  - 날짜 / 시간은 답변하는 시점 기준
-- 객관성
-  - 사용자 판단이 틀리면 근거를 들어 반박
-
-## 구조 예시
-
-### 구조화 노트
+Lead with the cause, indent the observed failure, and give each fix its own bullet.
 
 ```markdown
-# 주제
-
-(1-2문장의 도입, 두괄식으로 결론 제시)
-
-## 개요
-
-- 핵심 1
-- 핵심 2
-  - 부연 설명
-
-## 본문
-
-- 항목 1
-  - 세부 1
-  - 세부 2
-- 항목 2
-```
-
-### 트러블슈팅 / 기술 노트
-
-```markdown
-# 주제
-
-## 개요
-
-- 무엇을 하려고 했는지
-- 무슨 문제가 있었는지
-- 어떻게 해결했는지 (1줄 요약)
-
-## 환경
-
-- 서버, OS, 버전 등
-
-## 문제점
-
-- 핵심 원인
-  - 세부 원인
-- 증상
-  - 에러 메시지 (code block)
-
-## 시도했지만 실패한 방법
-
-- 방법 1
-  - 실패 이유
-- 방법 2
-  - 실패 이유
-
-## 해결책
-
-- 도구 / 접근법 선택 이유
-
-### 1. 단계명
-
-(명령어 / 코드 block)
-
-### 2. 단계명
-
-...
-
-## 참고
-
-- 링크 1
-- 링크 2
-```
-
-## 안티 패턴 예시
-
-### Bad (산문 위주, indent 없음)
-
-```
-Python 3.12로 업그레이드한 뒤 기존 프로젝트의 pip install이 실패합니다.
-일부 패키지가 빌드 시점에 distutils 모듈을 직접 import 하고 있는데
-Python 3.12에서 distutils가 표준 라이브러리에서 제거되었기 때문이고,
-setuptools가 제공하는 distutils shim을 사용하거나 빌드 도구 자체를
-최신 버전으로 올려야 정상적으로 설치할 수 있습니다.
-```
-
-### Good (bullet + indent + 위계)
-
-```markdown
-- 핵심 원인은 **Python 3.12의 `distutils` 표준 라이브러리 제거**
-  - 일부 패키지가 빌드 시점에 `distutils`를 직접 import
-    - PEP 632에 따라 Python 3.12부터 표준 라이브러리에서 제외됨
-  - 결과적으로 `pip install` 단계에서 `ModuleNotFoundError` 발생
-- 대응 방향
-  - `setuptools`가 제공하는 distutils shim 사용
-    - 환경 변수 `SETUPTOOLS_USE_DISTUTILS=stdlib` 설정
-  - 또는 빌드 도구 자체를 최신화
+- **Python 3.12 removed `distutils` from the standard library**
+  - A dependency imports `distutils` during the build
+    - The build environment has no replacement for the missing module
+  - `pip install` fails with `ModuleNotFoundError`
+- Options
+  - Upgrade the affected build tools
+  - Check whether the build can use the copy bundled with `setuptools`
 ```

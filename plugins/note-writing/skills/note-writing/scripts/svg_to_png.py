@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""자립형 SVG를 PNG로 변환한다.
+"""Convert standalone SVGs to PNG without modifying the sources.
 
-rsvg-convert는 CSS 변수(var(--x))를 해석하지 못해, 변수를 쓰는 SVG를 그대로
-넘기면 색이 빠진 그림이 나온다. 이 스크립트는 SVG 내부 <style>에 정의된 변수를
-실제 색으로 치환한 임시 사본을 만들어 변환한다. 원본 SVG는 바꾸지 않는다.
+Unresolved CSS variables can leave rsvg-convert output without colors.
+Apply the selected palette to a temporary copy before invoking the renderer.
 
-사용법:
-    python svg_to_png.py Attachments/flow.svg
-    python svg_to_png.py Attachments/flow.svg --theme dark --out Attachments/flow-dark.png
-    python svg_to_png.py Attachments/*.svg --scale 2
+Usage:
+    python3 svg_to_png.py Attachments/flow.svg
+    python3 svg_to_png.py Attachments/flow.svg --theme dark --out Attachments/flow-dark.png
+    python3 svg_to_png.py Attachments/*.svg --scale 2
 """
 
 import argparse
@@ -25,7 +24,7 @@ DARK_BLOCK = re.compile(r"@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\
 
 
 def flatten(svg_text, theme):
-    """변수 참조를 선택한 테마의 값으로 바꾼 SVG 문자열과, 값이 없는 변수 목록을 돌려준다."""
+    """Return the SVG with the selected palette applied and a sorted list of unresolved variables."""
     style = "\n".join(re.findall(r"<style[^>]*>(.*?)</style>", svg_text, re.S))
     dark_css = "\n".join(DARK_BLOCK.findall(style))
     light_css = DARK_BLOCK.sub("", style)
@@ -46,14 +45,14 @@ def flatten(svg_text, theme):
         return match.group(0)
 
     flat = svg_text
-    # 변수 값이 다른 변수를 참조할 수 있어 더 바뀌지 않을 때까지 반복한다
+    # Variables can reference other variables. Bound the passes in case of cycles.
     for _ in range(5):
         replaced = VAR_USE.sub(replace, flat)
         if replaced == flat:
             break
         flat = replaced
 
-    # 다크 블록이 남아 있으면 변환기가 OS 설정에 따라 다시 적용할 수 있어 걷어낸다
+    # Prevent the renderer from reapplying the system theme over the selected palette.
     flat = DARK_BLOCK.sub("", flat)
     return flat, sorted(missing)
 
@@ -61,7 +60,7 @@ def flatten(svg_text, theme):
 def convert(svg_path, out_path, theme, scale):
     flat, missing = flatten(svg_path.read_text(encoding="utf-8"), theme)
     if missing:
-        print(f"오류 {svg_path.name}: 정의되지 않은 CSS 변수 {missing}", file=sys.stderr)
+        print(f"Error in {svg_path.name}: undefined CSS variables {missing}", file=sys.stderr)
         return False
 
     with tempfile.NamedTemporaryFile("w", suffix=".svg", encoding="utf-8", delete=False) as tmp:
@@ -77,34 +76,34 @@ def convert(svg_path, out_path, theme, scale):
         tmp_path.unlink(missing_ok=True)
 
     if result.returncode != 0:
-        print(f"오류 {svg_path.name}: {result.stderr.strip()}", file=sys.stderr)
+        print(f"Error in {svg_path.name}: {result.stderr.strip()}", file=sys.stderr)
         return False
 
-    print(f"변환: {out_path}  ({theme}, {scale}x)")
-    print(f"노트에 넣을 구문:  ![]({out_path.parent.name}/{out_path.name})")
+    print(f"Converted: {out_path}  ({theme}, {scale}x)")
+    print(f"Embed:  ![]({out_path.parent.name}/{out_path.name})")
     return True
 
 
 def main():
-    ap = argparse.ArgumentParser(description="자립형 SVG를 PNG로 변환")
-    ap.add_argument("svg", nargs="+", help="변환할 .svg 파일")
-    ap.add_argument("--out", help="저장 경로 (.png). 파일이 하나일 때만 사용. 기본: SVG와 같은 이름")
+    ap = argparse.ArgumentParser(description="Convert standalone SVGs to PNG")
+    ap.add_argument("svg", nargs="+", help="SVG files to convert")
+    ap.add_argument("--out", help="PNG path for a single SVG. Defaults to the source basename.")
     ap.add_argument("--theme", default="light", choices=["light", "dark"])
-    ap.add_argument("--scale", type=float, default=2, help="배율. 2면 가로세로 2배 픽셀")
+    ap.add_argument("--scale", type=float, default=2, help="Scale factor. The default doubles both dimensions.")
     args = ap.parse_args()
 
     if shutil.which("rsvg-convert") is None:
-        print("rsvg-convert가 없습니다. macOS: brew install librsvg", file=sys.stderr)
+        print("rsvg-convert is missing. On macOS, run brew install librsvg.", file=sys.stderr)
         return 2
     if args.out and len(args.svg) > 1:
-        print("--out은 SVG가 하나일 때만 쓸 수 있습니다.", file=sys.stderr)
+        print("--out requires a single input SVG.", file=sys.stderr)
         return 2
 
     failed = 0
     for name in args.svg:
         svg_path = Path(name).expanduser()
         if not svg_path.is_file():
-            print(f"오류: 파일을 찾을 수 없음 {svg_path}", file=sys.stderr)
+            print(f"Error: file not found {svg_path}", file=sys.stderr)
             failed += 1
             continue
         out_path = Path(args.out).expanduser() if args.out else svg_path.with_suffix(".png")

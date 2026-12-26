@@ -6,21 +6,26 @@
     "url": "https://github.com/eyedroot"
   },
   "metadata": {
-    "description": "비즈의 personal plugin marketplace. 글쓰기 스타일, 업무 자동화 등 개인용 plugin 모음.",
-    "version": "0.1.0"
+    "description": "Skills for building apps, reviewing interfaces and writing technical notes.",
+    "version": "0.2.0"
   },
   "plugins": [
     {
+      "name": "software",
+      "source": "./plugins/software",
+      "category": "development",
+      "author": {
+        "name": "eyedroot"
+      },
+      "description": "Build or review desktop and mobile app defaults, from language selection to safe updates.",
+      "keywords": ["desktop", "mobile", "localization", "tauri", "swift", "expo"]
+    },
+    {
       "name": "design",
       "source": "./plugins/design",
-      "description": "제품별 DESIGN.md와 디자인 토큰을 만들고 UI 구현과 렌더링 검증에 적용합니다.",
+      "description": "Define product design tokens in DESIGN.md, implement screens and inspect rendered results.",
       "category": "design",
-      "keywords": [
-        "design",
-        "ui",
-        "tokens",
-        "visual-regression"
-      ],
+      "keywords": ["design", "ui", "tokens", "visual-regression"],
       "author": {
         "name": "비즈"
       }
@@ -28,7 +33,7 @@
     {
       "name": "bullet-style",
       "source": "./plugins/bullet-style",
-      "description": "명시적으로 호출해 별도로 보관할 한국어 노트를 bullet과 indent로 구조화하는 스타일 plugin. 두괄식과 간단명료한 명사형 종결을 사용.",
+      "description": "Draft Korean notes, meeting minutes, and work logs with a clear conclusion and nested bullets. Explicit invocation only.",
       "category": "writing",
       "keywords": ["writing", "notes", "korean", "bullet", "indent", "structured", "documentation"],
       "author": {
@@ -39,7 +44,7 @@
     {
       "name": "with-codex",
       "source": "./plugins/with-codex",
-      "description": "Dual-agent workflow that pairs a Claude primary pass with Codex cross-verification under one /with-codex command. Auto-routes between /codex:rescue and /codex:review.",
+      "description": "Dual-agent workflow that pairs a Claude primary pass with Codex cross-verification in one command. Auto-routes between /codex:rescue and /codex:review.",
       "category": "workflow",
       "keywords": ["codex", "review", "rescue", "dual-agent", "cross-check", "verification", "workflow"],
       "author": {
@@ -50,7 +55,7 @@
     {
       "name": "note-writing",
       "source": "./plugins/note-writing",
-      "description": "마크다운 노트 앱(Quiet, Obsidian)의 노트를 마크다운으로 작성하고 도해는 자립형 SVG 원본을 PNG로 변환해 넣는 plugin. Quiet이 SVG 임베드를 그리지 않고 Obsidian이 style 태그를 제거하는 문제를 피함. SVG 골격 생성, PNG 변환, HTML에서 SVG 추출, 노트 검증 스크립트 포함.",
+      "description": "Write Markdown notes in Quiet and Obsidian with editable SVG sources and portable PNG diagrams.",
       "category": "documentation",
       "keywords": ["notes", "quiet", "obsidian", "markdown", "svg", "png", "diagram", "documentation", "korean"],
       "author": {
@@ -61,7 +66,7 @@
     {
       "name": "wiki-brief",
       "source": "./plugins/wiki-brief",
-      "description": "명시적으로 호출해 작업 결과·조사 내용·API 변경을 다른 사람이 읽을 Wiki 공유 문서로 정리하는 plugin. 독자가 읽는 자리에서 이해할 수 없는 정보(커밋 해시, 파일 경로, 설정 키, 조사 과정)를 걸러 내고 표와 bullet로 짧게 구성.",
+      "description": "Turn research, work results, and API changes into concise wiki pages for a specific audience. Explicit invocation only.",
       "category": "writing",
       "keywords": ["writing", "wiki", "confluence", "korean", "documentation", "sharing", "brief"],
       "author": {
