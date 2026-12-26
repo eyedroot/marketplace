@@ -2,15 +2,26 @@
 
 [English](README.md) · [공통 지침](skills/app-defaults/SKILL.md) · [데스크톱](skills/app-defaults/references/desktop.md) · [모바일](skills/app-defaults/references/mobile.md)
 
-“Swift로 맥용 마크다운 편집기를 만들어 줘”라고만 요청해도 파일 찾기, 사이드바 위치 변경, 파일 이동, 업데이트 확인을 개발 범위에 포함하는 스킬입니다. 새 앱에서는 해당 기능을 구현하고, 기존 앱을 고칠 때는 요청한 기능에 영향을 주는 부분만 확인합니다. 검토만 요청하면 파일을 수정하지 않습니다.
+**software** 플러그인 하나에 앱의 동작과 디자인을 담당하는 스킬 4개를 담았습니다. “Swift로 맥용 마크다운 편집기를 만들어 줘”라고 요청하면 파일 검색, 사이드바 위치, 업데이트 확인을 기본 기능에 포함합니다. 화면을 구현할 때는 제품의 디자인 기준을 따르고 실제로 렌더링한 결과를 확인합니다.
 
-![데스크톱의 단축키와 파일 이동, 모바일의 탐색과 초안 복원, 두 플랫폼의 언어 및 업데이트 기준](assets/app-defaults.png)
+![앱 기본 기능, 디자인 기준 수립, 화면 구현, 시각 검증을 담당하는 스킬 4개](assets/software.png)
 
-[공유용 PNG](assets/app-defaults.png) · [편집용 SVG](assets/app-defaults.svg) · [X 영문 게시글 초안](README.md#x-post)
+[공유용 PNG](assets/software.png) · [편집용 SVG](assets/software.svg) · [X 영문 게시글 초안](README.md#x-post)
+
+## 스킬별 역할
+
+| 스킬 | 요청 예시 |
+| --- | --- |
+| [software:app-defaults](skills/app-defaults/SKILL.md) | 맥용 편집기에 단축키, 다국어, 화면 모드, 업데이트 확인을 적용해 줘. |
+| [software:design-init](skills/design-init/SKILL.md) | 제품의 디자인 기준과 초기 토큰을 [DESIGN.md](skills/design-init/assets/DESIGN.md)에 정리해 줘. |
+| [software:design-system](skills/design-system/SKILL.md) | 기존 토큰을 사용해 설정 화면의 여백과 글자 크기를 맞춰 줘. |
+| [software:design-review](skills/design-review/SKILL.md) | 창 폭이 좁을 때 제목이 잘리는지 확인해 줘. 파일은 수정하지 마. |
+
+웹 화면에도 디자인 스킬 3개를 사용할 수 있습니다. 앱 기본 기능은 데스크톱과 모바일에만 적용합니다.
 
 ## 설치와 호출
 
-Claude Code에서는 원격 저장소에 플러그인이 올라간 뒤 다음 명령으로 설치합니다.
+Claude Code에서 다음 명령으로 설치하고 새 세션에서 스킬을 호출합니다.
 
 ```text
 /plugin install software --marketplace eyedroot/marketplace
@@ -19,7 +30,30 @@ Claude Code에서는 원격 저장소에 플러그인이 올라간 뒤 다음 �
 
 Codex와 Claude Code에서 [로컬 설치](../../README.ko.md#로컬-설치)를 했다면 새 세션에서 각각 `$software:app-defaults`, `/app-defaults`로 호출할 수 있습니다. 예를 들어 `$software:app-defaults Expo 앱의 업데이트 처리만 검토해 줘. 파일은 수정하지 마.`라고 요청합니다.
 
+## 기존 설치 전환
+
+Claude Code에서 기존 design 플러그인을 쓰고 있다면 마켓플레이스를 갱신하고 software를 설치하세요. 이미 설치했다면 업데이트합니다. 새 세션에서 스킬 4개가 보이면 이전 design 플러그인을 제거하고 프로젝트 지침의 `design:` 접두사를 `software:`로 바꿉니다.
+
+로컬 링크를 쓴다면 저장소를 갱신하고 [로컬 설치](../../README.ko.md#로컬-설치)를 다시 실행하세요. 이전 링크가 끊어진 상태여도 이 저장소의 기존 경로를 가리키면 교체합니다.
+
+AGENTS.md나 CLAUDE.md에서 다음과 같이 적용 범위를 정할 수 있습니다.
+
+> 앱 개발과 검토에는 app-defaults를 적용한다. 초기 디자인 기준은 design-init으로 정하고, 화면 변경 전에는 design-system을 읽는다. 변경 후와 시각 검토 요청에는 design-review를 사용한다. 읽기 전용과 정적 검토 범위를 지킨다.
+
+## 웹 검사
+
+Node.js 20 이상과 Chrome이 있는 환경에서 저장소 루트를 기준으로 실행합니다. [검사 규칙과 명령](skills/design-review/web.md)에서 화면별 기준을 확인할 수 있습니다.
+
+```bash
+(cd plugins/software/skills/design-review && npm ci --ignore-scripts)
+node plugins/software/tests/check-web.test.cjs
+```
+
 ## 공통 기준
+
+![데스크톱의 단축키와 파일 이동, 모바일의 탐색과 초안 복원, 두 플랫폼의 언어 및 업데이트 기준](assets/app-defaults.png)
+
+[공유용 PNG](assets/app-defaults.png) · [편집용 SVG](assets/app-defaults.svg) · [X 영문 게시글 초안](README.md#x-post)
 
 - 새 앱은 영어를 기본 언어로 시작합니다. 지원 언어를 지정하지 않으면 영어와 한국어를 제공합니다. 설정에서 시스템 언어나 특정 언어를 선택할 수 있고, 번역이 빠진 문구는 영어로 표시합니다. 기존 앱의 언어 정책과 사용자가 저장한 선택은 유지합니다.
 - 메뉴, 오류, 권한 안내, 접근성 레이블까지 번역합니다. 날짜와 숫자는 선택한 언어에 맞춰 표시하고 파일 경로와 사용자가 작성한 내용은 그대로 둡니다.
@@ -54,4 +88,4 @@ CORA에서 언어 설정을 복원하고 앱이 다시 활성화될 때 업데�
 
 ## 적용 범위와 검증
 
-파일을 다루지 않는 앱에 파일 탐색기를 추가하거나 알림 기능이 없는 앱에 알림 권한을 요청하지 않습니다. 화면 설계와 렌더링 검토는 [디자인 스킬](../design/README.ko.md)을 따릅니다. 테스트용 데이터로 실제 동작을 확인하고, 빌드 성공 여부와 실행 결과를 구분합니다. 이전 버전에서 업데이트를 직접 확인하지 못했다면 미검증으로 표시합니다.
+파일을 다루지 않는 앱에 파일 탐색기를 추가하거나 알림 기능이 없는 앱에 알림 권한을 요청하지 않습니다. 테스트용 데이터로 실제 동작을 확인하고, 빌드 성공 여부와 실행 결과를 구분합니다. 이전 버전에서 업데이트를 직접 확인하지 못했다면 미검증으로 표시합니다.

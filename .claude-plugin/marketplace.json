@@ -7,7 +7,7 @@
   },
   "metadata": {
     "description": "Skills for building apps, reviewing interfaces and writing technical notes.",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "plugins": [
     {
@@ -17,18 +17,8 @@
       "author": {
         "name": "eyedroot"
       },
-      "description": "Build or review desktop and mobile app defaults, from language selection to safe updates.",
-      "keywords": ["desktop", "mobile", "localization", "tauri", "swift", "expo"]
-    },
-    {
-      "name": "design",
-      "source": "./plugins/design",
-      "description": "Define product design tokens in DESIGN.md, implement screens and inspect rendered results.",
-      "category": "design",
-      "keywords": ["design", "ui", "tokens", "visual-regression"],
-      "author": {
-        "name": "비즈"
-      }
+      "description": "Build desktop and mobile app defaults, define design tokens, implement UI and check rendered screens.",
+      "keywords": ["desktop", "mobile", "localization", "tauri", "swift", "expo", "design", "ui", "tokens", "visual-regression"]
     },
     {
       "name": "bullet-style",
